@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Om Chanukya Traders | Store Product Catalog</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="light">
+
+
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+        <div class="logo-container" onclick="resetFilters()">
+            <div class="logo-icon" style="font-size: 1.35rem;">ॐ</div>
+            <div class="logo-text">Om Chanukya Traders</div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-wrapper">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" class="search-bar" id="searchBar" placeholder="Search product name, brand, category..." autocomplete="off">
+            <div class="suggestions-dropdown" id="suggestionsDropdown">
+                <!-- Injected dynamically -->
+            </div>
+        </div>
+
+        <div class="nav-actions">
+            <!-- Admin Active Indicator with Explicit Logout/Exit Button -->
+            <div class="admin-mode-indicator" id="adminModeIndicator">
+                <span><i class="fa-solid fa-user-shield"></i> Admin</span>
+                <button onclick="exitAdminMode()" class="admin-exit-btn" title="Exit Admin Mode" aria-label="Log out and exit Admin Mode">Exit</button>
+            </div>
+
+            <!-- Light/Dark Theme Switcher -->
+            <button class="nav-btn" id="themeToggle" title="Toggle Theme" aria-label="Toggle light and dark theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+
+            <!-- Presentation Deck Link -->
+            <a href="presentation.html" class="nav-btn" title="Open Presentation Deck" target="_blank" style="display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--text-main);" aria-label="Open Final Presentation Deck">
+                <i class="fa-solid fa-person-chalkboard"></i>
+            </a>
+
+            <!-- QR Code Generator Trigger (Admin can print QR for store counters) -->
+            <button class="nav-btn" id="qrOpenBtn" title="Get Store QR Code" style="display: none;" aria-label="Generate and print store QR code">
+                <i class="fa-solid fa-qrcode"></i>
+            </button>
+
+            <!-- Admin Login Modal Trigger -->
+            <button class="nav-btn" id="adminAuthBtn" title="Admin Portal" aria-label="Open Admin Dashboard Login">
+                <i class="fa-solid fa-lock"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero / Main Cover -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h4 class="hero-subtitle">Physical Store Catalog</h4>
+            <h1 class="hero-title">Live Product Availability</h1>
+            <p class="hero-desc">Scan our QR code on display counters to check what is in stock today. Find shirts, pants, shorts, pyjamas, inners, and premium towels.</p>
+            <button class="hero-btn" onclick="scrollToCatalog()">
+                Browse Catalog <i class="fa-solid fa-arrow-down"></i>
+            </button>
+        </div>
+        <div class="hero-art">
+            <div class="hero-circle-accent"></div>
+            <!-- Sanskrit Om Symbol vector graphics -->
+            <svg class="hero-image" width="300" height="300" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 24px rgba(255, 183, 3, 0.45));">
+                <circle cx="50" cy="50" r="45" stroke="url(#heroGrad)" stroke-width="1.5" stroke-dasharray="3 3" fill="url(#heroGrad)" fill-opacity="0.03"/>
+                <text x="50" y="59" dominant-baseline="middle" text-anchor="middle" font-size="52" fill="url(#heroGrad)" font-family="'Plus Jakarta Sans', 'Outfit', sans-serif" font-weight="900">ॐ</text>
+                <defs>
+                    <linearGradient id="heroGrad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#102542"/>
+                        <stop offset="1" stop-color="#ffb703"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Category Filters -->
+    <div class="category-container" id="catalog-section">
+        <div class="category-tabs" id="categoryTabs">
+            <div class="category-tab active" data-category="all">All Items</div>
+            <div class="category-tab" data-category="Shirts">Shirts</div>
+            <div class="category-tab" data-category="Pants">Pants</div>
+            <div class="category-tab" data-category="Shorts">Shorts</div>
+            <div class="category-tab" data-category="Pyjamas">Pyjamas</div>
+            <div class="category-tab" data-category="Inners">Inners</div>
+            <div class="category-tab" data-category="Towels">Towels</div>
+        </div>
+        <div class="catalog-info" id="catalogInfo">Syncing Database...</div>
+    </div>
+
+    <!-- Product Grid Container -->
+    <main class="product-grid" id="productGrid">
+        <!-- Spinner shows by default until loaded -->
+        <div class="spinner-container" id="spinnerContainer">
+            <div class="spinner"></div>
+            <p>Syncing Cloud Database...</p>
+        </div>
+    </main>
+
+    <!-- Product Detail Modal (Read-Only) -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-content">
+            <button class="modal-close" id="detailModalClose" aria-label="Close product details modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="detail-layout">
+                <div class="detail-img-container">
+                    <img src="" alt="Product Detail Image" class="detail-img" id="detailImage">
+                </div>
+                <div class="detail-info">
+                    <div>
+                        <div class="detail-category-row">
+                            <span class="detail-category" id="detailCategory">Category</span>
+                            <span class="detail-brand" id="detailBrand">Brand</span>
+                        </div>
+                        <h2 class="detail-name" id="detailName">Product Name</h2>
+                        
+                        <div class="detail-status-row">
+                            <div class="detail-price" id="detailPrice">Rs. 0</div>
+                            <span class="detail-status-badge in-stock" id="detailStatusBadge">In Stock</span>
+                        </div>
+                        
+                        <p class="detail-desc" id="detailDesc">Product Description...</p>
+                    </div>
+
+                    <div>
+                        <!-- Color Swatches list (Read-Only) -->
+                        <div class="detail-option-group">
+                            <div class="detail-option-title">Available Colors</div>
+                            <div class="detail-colors" id="detailColorsContainer">
+                                <!-- Generated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Sizes List (Read-Only) -->
+                        <div class="detail-option-group">
+                            <div class="detail-option-title">Available Sizes</div>
+                            <div class="detail-sizes" id="detailSizesContainer">
+                                <!-- Generated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Authentication Modal -->
+    <div class="modal-overlay" id="adminAuthModal">
+        <div class="modal-content form-modal">
+            <button class="modal-close" id="adminAuthClose" aria-label="Close authentication modal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h2 class="form-modal-title"><i class="fa-solid fa-lock"></i> Admin Dashboard</h2>
+            <form id="adminAuthForm" onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label class="form-label" for="adminEmail">Admin Email</label>
+                    <input type="email" class="form-input" id="adminEmail" placeholder="admin@omchanukya.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="adminPassword">Password</label>
+                    <input type="password" class="form-input" id="adminPassword" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="form-submit-btn">Authenticate Admin</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Add/Edit Product Modal -->
+    <div class="modal-overlay" id="adminProductModal">
+        <div class="modal-content form-modal" style="max-width: 600px;">
+            <button class="modal-close" id="adminProductClose" aria-label="Close product editor form">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h2 class="form-modal-title" id="adminModalTitle">Add New Product</h2>
+            <form id="adminProductForm" onsubmit="handleProductSubmit(event)">
+                <input type="hidden" id="editProductId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="prodName">Product Name</label>
+                        <input type="text" class="form-input" id="prodName" placeholder="e.g. Combed Cotton Polo" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="prodBrand">Brand</label>
+                        <input type="text" class="form-input" id="prodBrand" placeholder="e.g. Chanukya Premium" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="prodCategory">Category</label>
+                        <select class="form-input" id="prodCategory" required>
+                            <option value="Shirts">Shirts</option>
+                            <option value="Pants">Pants</option>
+                            <option value="Shorts">Shorts</option>
+                            <option value="Pyjamas">Pyjamas</option>
+                            <option value="Inners">Inners</option>
+                            <option value="Towels">Towels</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="prodPrice">Price (Rs.)</label>
+                        <input type="number" class="form-input" id="prodPrice" placeholder="e.g. 599" required min="1">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="prodStock">Availability Status</label>
+                        <select class="form-input" id="prodStock" required>
+                            <option value="true">In Stock</option>
+                            <option value="false">Out of Stock</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="prodBadge">Promo Tag / Badge</label>
+                        <input type="text" class="form-input" id="prodBadge" placeholder="e.g. NEW, 10% OFF (Optional)">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="prodDesc">Description</label>
+                    <textarea class="form-input" id="prodDesc" placeholder="Enter materials, sizing details, fitting guides..." required></textarea>
+                </div>
+
+                <!-- Sizes Selector (Checkboxes) -->
+                <div class="form-group">
+                    <label class="form-label">Available Sizes</label>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap; background: var(--bg-color); padding: 0.75rem 1.25rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border-color);">
+                        <label style="display: flex; align-items: center; gap: 0.35rem; font-weight: 700; cursor: pointer;">
+                            <input type="checkbox" name="sizes" value="S" checked> S
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.35rem; font-weight: 700; cursor: pointer;">
+                            <input type="checkbox" name="sizes" value="M" checked> M
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.35rem; font-weight: 700; cursor: pointer;">
+                            <input type="checkbox" name="sizes" value="L" checked> L
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.35rem; font-weight: 700; cursor: pointer;">
+                            <input type="checkbox" name="sizes" value="XL"> XL
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.35rem; font-weight: 700; cursor: pointer;">
+                            <input type="checkbox" name="sizes" value="XXL"> XXL
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.35rem; font-weight: 700; cursor: pointer;">
+                            <input type="checkbox" name="sizes" value="Standard"> Standard (Towels)
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Colors variants config inside modal -->
+                <div class="form-group">
+                    <label class="form-label">Available Colors</label>
+                    <div class="color-input-row">
+                        <input type="text" class="form-input color-input-val" id="colorNameInput" placeholder="Color Name (e.g. Saffron)">
+                        <input type="color" class="color-picker" id="colorHexInput" value="#ffb703">
+                    </div>
+                    <button type="button" class="add-color-btn" onclick="addAdminColorTag()">
+                        <i class="fa-solid fa-plus"></i> Add Color
+                    </button>
+                    <div class="admin-colors-container" id="adminColorsContainer">
+                        <!-- Color tags rendering -->
+                    </div>
+                </div>
+
+                <!-- Custom Photo Upload linked to Firebase Storage -->
+                <div class="form-group">
+                    <label class="form-label">Product Image</label>
+                    <div class="image-upload-wrapper">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <p>Click to Upload Image File or Drag & Drop</p>
+                        <input type="file" id="prodImageFile" accept="image/*" onchange="previewUploadedImage(event)">
+                    </div>
+                    <div style="text-align: center; margin: 0.5rem 0; font-weight: 800; font-size: 0.8rem; color: var(--text-muted);">OR</div>
+                    <input type="url" class="form-input" id="prodImageUrl" placeholder="Paste image link URL here (Alternative)">
+                    <img src="" alt="Upload Preview" class="upload-preview" id="imagePreview">
+                </div>
+
+                <button type="submit" class="form-submit-btn" style="margin-top: 1rem;" id="submitProductBtn">Save to Firebase</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- QR Code Downloader Modal -->
+    <div class="modal-overlay" id="qrModal">
+        <div class="modal-content form-modal" style="text-align: center;">
+            <button class="modal-close" id="qrModalClose" aria-label="Close QR Code window">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h2 class="form-modal-title"><i class="fa-solid fa-qrcode"></i> Store QR Code</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">Print and place this QR code on counters inside the physical shop so customers can instantly scan it to browse the live catalog.</p>
+            <div class="qr-container">
+                <img src="" alt="Store QR Code" class="qr-image" id="qrImage">
+                <div class="qr-btn-row">
+                    <a id="qrDownloadLink" href="#" download="om_chanukya_store_qr.png" class="hero-btn" style="padding: 0.8rem 1.6rem; font-size: 0.9rem;">
+                        <i class="fa-solid fa-download"></i> Download QR
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Floating Add Button -->
+    <button class="admin-add-fab" id="adminAddFab" title="Add Product" aria-label="Add new catalog product">
+        <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-logo">Om Chanukya Traders</div>
+        <p class="footer-desc">Physical clothing showroom live digital catalog. Scan the QR code inside the store to check sizes, colors, and availability.</p>
+        <div class="footer-links">
+            <a href="#" class="footer-link">Home</a>
+            <a href="#catalog-section" class="footer-link">Catalog</a>
+            <a href="#" class="footer-link" onclick="openAdminPanel()">Admin Portal</a>
+            <a href="presentation.html" class="footer-link" target="_blank"><i class="fa-solid fa-person-chalkboard"></i> Presentation Deck</a>
+        </div>
+        <p class="footer-copy">&copy; 2026 Om Chanukya Traders. All Rights Reserved.</p>
+    </footer>
+
+    <!-- Firebase Compat SDKs (Safe for local file:/// double-clicking) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+
+    <!-- Core App Script -->
+    <script src="app.js"></script>
+</body>
+</html>

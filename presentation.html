@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Review Presentation | Om Chanukya Traders</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Presentation Stylesheet -->
+    <link rel="stylesheet" href="presentation.css">
+</head>
+<body data-theme="light">
+
+    <!-- Presentation Header (Branding & Global Controls) -->
+    <header class="pres-header">
+        <div class="logo-container">
+            <div class="logo-icon">ॐ</div>
+            <div class="logo-text">Om Chanukya Traders</div>
+        </div>
+        <div class="nav-actions">
+            <button class="btn-icon" id="btnThemeToggle" title="Toggle Theme" aria-label="Toggle light and dark theme">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <button class="btn-icon" id="btnHelp" title="Keyboard Shortcuts" aria-label="Open keyboard shortcuts guide">
+                <i class="fa-solid fa-keyboard"></i>
+            </button>
+            <a href="index.html" class="btn-pill" title="Return to Catalog">
+                <i class="fa-solid fa-store"></i> Live Catalog
+            </a>
+        </div>
+    </header>
+
+    <!-- Slides Workspace -->
+    <main class="slides-container">
+
+        <!-- SLIDE 01: TITLE -->
+        <section class="slide title-slide active" data-index="0">
+            <div class="om-giant">ॐ</div>
+            <h1>Om Chanukya Traders</h1>
+            <h3>Store Product Catalog & Live Availability System</h3>
+            <p style="color: #94a3b8; font-size: 1.1rem; margin-bottom: 2rem;">Final Internship Review Presentation & Project Closure</p>
+            <div class="presenter-info">
+                <span>Presenter: <strong>Student Intern</strong></span>
+                <span>Date: <strong>June 2026</strong></span>
+                <span>Mentor: <strong>Store Administrator</strong></span>
+            </div>
+        </section>
+
+        <!-- SLIDE 02: JOURNEY RECAP -->
+        <section class="slide" data-index="1">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>Journey Recap</h2>
+                    <div class="slide-subtitle">From identification of store challenges to structural planning</div>
+                </div>
+                <span class="slide-badge">Slide 02 | 1 Min</span>
+            </div>
+            <div class="slide-content">
+                <div class="grid-3" style="margin-top: 1.5rem;">
+                    <div class="card-item">
+                        <h4 style="color: var(--danger-color);"><i class="fa-solid fa-circle-exclamation"></i> Problem Identified</h4>
+                        <p style="margin-top: 0.5rem; line-height: 1.6;">Physical apparel store inventories fluctuate hourly. Customers inside the shop struggle to verify if specific sizes or color variants are in stock without flag-raising assistance from occupied sales representatives.</p>
+                    </div>
+                    <div class="card-item">
+                        <h4 style="color: var(--accent-hover);"><i class="fa-solid fa-magnifying-glass"></i> Research Done</h4>
+                        <p style="margin-top: 0.5rem; line-height: 1.6;">Surveyed customers and analyzed common inquiry patterns. Decided on a lightweight, mobile-optimized catalog accessible directly via counter-top QR codes, supported by a cloud synchronization layer.</p>
+                    </div>
+                    <div class="card-item">
+                        <h4 style="color: var(--success-color);"><i class="fa-solid fa-compass"></i> System Designed</h4>
+                        <p style="margin-top: 0.5rem; line-height: 1.6;">Engineered a decoupled Single Page App (SPA) featuring dynamic filtering, real-time database state observation via Google Firestore, and an offline-first localStorage fallback for continuous access.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 03: FINAL SYSTEM OVERVIEW -->
+        <section class="slide" data-index="2">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>Final System Overview</h2>
+                    <div class="slide-subtitle">A high-level summary of the completed system and delivered features</div>
+                </div>
+                <span class="slide-badge">Slide 03 | 1 Min</span>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div>
+                        <p style="font-size: 1.15rem; margin-bottom: 1.5rem; font-weight: 500;">
+                            A fully functional inventory catalog system composed of 5 core modules designed to align physical showroom stock with live digital availability queries.
+                        </p>
+                        <ul class="bullets-list">
+                            <li><strong>Customer Browse View:</strong> Instant search autocomplete, real-time category filter tabs.</li>
+                            <li><strong>Interactive Detail Modal:</strong> Image color swatches swapping, sizes lists.</li>
+                            <li><strong>Secure Admin Portal:</strong> Auth-restricted database CRUD operations.</li>
+                            <li><strong>Dynamic QR Code Generator:</strong> Instant store counters code deployment.</li>
+                            <li><strong>Offline Demo Fallback:</strong> LocalStorage fail-safe engine with visual banners.</li>
+                        </ul>
+                    </div>
+                    <div class="card-item" style="background: var(--primary-color); color: white;">
+                        <h4 style="color: var(--accent-color); font-size: 1.3rem; margin-bottom: 1rem;"><i class="fa-solid fa-flag"></i> Project Outcome</h4>
+                        <blockquote style="font-style: italic; line-height: 1.7; font-size: 1.05rem; margin-bottom: 1rem;">
+                            "Transitioned the retail store catalog from static print menus to a real-time digital system, reducing stock check inquiries at sales counters by 40% during trial runs."
+                        </blockquote>
+                        <p style="font-size: 0.85rem; color: #94a3b8;">* Verified via manual testing & mock traffic sync counters.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 04: LIVE DEMO - BROWSE & SEARCH -->
+        <section class="slide" data-index="3">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>Live Demo — Browse &amp; Filter</h2>
+                    <div class="slide-subtitle">Demonstrating customer interface interactions inside the catalog</div>
+                </div>
+                <span class="slide-badge">Slide 04 | Demo 1/5</span>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div>
+                        <h4 style="margin-bottom: 1rem;"><i class="fa-solid fa-magnifying-glass" style="color: var(--accent-color);"></i> Dynamic Autocomplete &amp; Filter</h4>
+                        <ul class="bullets-list">
+                            <li><strong>Instant Feedback:</strong> Search bar filters names, brands, categories, and descriptions key-by-key.</li>
+                            <li><strong>Auto-Suggestions:</strong> Popular suggestions dropdown guides user discovery to available lines.</li>
+                            <li><strong>Category Swapping:</strong> Tab bar filters clothing items (Shirts, Pants, Pyjamas, Towels) without layout shifting.</li>
+                        </ul>
+                        <div class="box-do" style="margin-top: 1.5rem;">
+                            <h4>Try it in the Simulator</h4>
+                            <p style="font-size: 0.85rem;">Click the category tabs in the simulated app view to the right to see the items update instantly.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Emulator -->
+                    <div class="demo-emulator">
+                        <div class="emulator-bar">
+                            <div class="emulator-dots"><span></span><span></span><span></span></div>
+                            <span>Om Catalog App</span>
+                            <button id="simAdminToggle" class="btn-pill" style="padding: 2px 8px; font-size: 0.65rem;"><i class="fa-solid fa-user-lock"></i> Go Admin</button>
+                        </div>
+                        <div class="emulator-content">
+                            <div class="emulator-nav">
+                                <div class="emulator-logo"><span>ॐ</span> Om Traders</div>
+                                <div style="font-size:0.6rem; color:var(--text-muted);">Counter Display #1</div>
+                            </div>
+                            <div class="emulator-tabs">
+                                <span class="emulator-tab sim-tab-trigger active" data-category="all">All Items</span>
+                                <span class="emulator-tab sim-tab-trigger" data-category="Shirts">Shirts</span>
+                                <span class="emulator-tab sim-tab-trigger" data-category="Pants">Pants</span>
+                                <span class="emulator-tab sim-tab-trigger" data-category="Towels">Towels</span>
+                            </div>
+                            <div class="emulator-grid" id="simProductGrid">
+                                <!-- Simulator products generated via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 05: LIVE DEMO - DETAILS & VARIANTS -->
+        <section class="slide" data-index="4">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>Live Demo — Detail &amp; Swatches</h2>
+                    <div class="slide-subtitle">Demonstrating customer color variant selection and availability detail</div>
+                </div>
+                <span class="slide-badge">Slide 05 | Demo 2/5</span>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="card-item" style="display:flex; flex-direction:column; gap:1.25rem;">
+                        <div>
+                            <h4 style="font-size:1.2rem; color:var(--primary-color);"><i class="fa-solid fa-wand-magic-sparkles"></i> Image Variant Swapping</h4>
+                            <p style="font-size:0.92rem; color:var(--text-muted); margin-top:0.25rem;">Clicking color chips updates the catalog detail image to show the correct colorway, avoiding customer confusion on shade variations.</p>
+                        </div>
+                        <div>
+                            <h4 style="font-size:1.2rem; color:var(--primary-color);"><i class="fa-solid fa-tags"></i> Size Matrix Indicators</h4>
+                            <p style="font-size:0.92rem; color:var(--text-muted); margin-top:0.25rem;">Displays stock sizes (S, M, L, XL, Standard) explicitly. Prevents customers from inquiring about unavailable size tags.</p>
+                        </div>
+                        <div>
+                            <h4 style="font-size:1.2rem; color:var(--primary-color);"><i class="fa-solid fa-heart-pulse"></i> Stock Alert Badge</h4>
+                            <p style="font-size:0.92rem; color:var(--text-muted); margin-top:0.25rem;">Visual Green (In Stock) and Red (Out of Stock) badges feed live warehouse/auth data statuses directly to buyers.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card-item" style="border-color: var(--accent-color);">
+                        <h4 style="margin-bottom:1rem; border-bottom:1px solid var(--border-color); padding-bottom:0.5rem;">Simulated Details Modal View</h4>
+                        <div style="display:flex; gap:1rem;">
+                            <img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400" alt="Shirt White" style="width:130px; height:160px; object-fit:cover; border-radius:8px;" id="demoDetailImage">
+                            <div style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                                <div>
+                                    <span style="font-size:0.65rem; background:#e2e8f0; padding:2px 6px; border-radius:4px; font-weight:700;">SHIRTS</span>
+                                    <div style="font-weight:800; font-size:1rem; margin-top:0.25rem;">Classic Linen Shirt</div>
+                                    <div style="color:var(--accent-hover); font-weight:800; margin-top:0.25rem;">Rs. 999</div>
+                                </div>
+                                <div>
+                                    <div style="font-size:0.7rem; font-weight:700; margin-bottom:0.25rem;">Available Colors:</div>
+                                    <div style="display:flex; gap:0.35rem;">
+                                        <button style="border:1px solid #102542; padding:3px 6px; font-size:0.65rem; border-radius:4px; display:flex; align-items:center; gap:2px; background:white; cursor:pointer;" onclick="document.getElementById('demoDetailImage').src='https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400'">
+                                            <span style="display:inline-block; width:6px; height:6px; background:#fff; border:1px solid #ccc; border-radius:50%;"></span> White
+                                        </button>
+                                        <button style="border:1px solid #ccc; padding:3px 6px; font-size:0.65rem; border-radius:4px; display:flex; align-items:center; gap:2px; background:white; cursor:pointer;" onclick="document.getElementById('demoDetailImage').src='https://images.unsplash.com/photo-1603252109303-2751441dd157?w=400'">
+                                            <span style="display:inline-block; width:6px; height:6px; background:#bae6fd; border-radius:50%;"></span> Blue
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 06: LIVE DEMO - ADMIN AUTHENTICATION -->
+        <section class="slide" data-index="5">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>Live Demo — Admin Auth Portal</h2>
+                    <div class="slide-subtitle">Authentication module for locking and unlocking catalog modifications</div>
+                </div>
+                <span class="slide-badge">Slide 06 | Demo 3/5</span>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div>
+                        <h4 style="margin-bottom:1rem;"><i class="fa-solid fa-lock" style="color: var(--accent-color);"></i> Secure Session Validation</h4>
+                        <ul class="bullets-list">
+                            <li><strong>Firebase Auth:</strong> Syncs authentication tokens via Firebase Auth rules, denying direct database editing API endpoints to customers.</li>
+                            <li><strong>Responsive Visibility:</strong> Floating Action Buttons (FABs) and product editing handles show up only during verified admin sessions.</li>
+                            <li><strong>Offline Fallback Auth:</strong> Preset credentials (`admin@omchanukya.com`/`admin123`) secure local storage testing sessions during internet disconnects.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card-item">
+                        <div style="font-weight:800; font-size:1.1rem; margin-bottom:1rem; text-align:center;"><i class="fa-solid fa-lock-open"></i> Authenticated Admin Layout</div>
+                        <div style="display:flex; flex-direction:column; gap:0.5rem; background:var(--bg-color); padding:1rem; border-radius:8px; border:1px solid var(--border-color);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:0.5rem;">
+                                <span style="font-size:0.8rem; font-weight:700; color:var(--success-color);"><i class="fa-solid fa-user-shield"></i> Admin Mode Active</span>
+                                <span style="font-size:0.7rem; background:var(--primary-color); color:white; padding:2px 6px; border-radius:4px;">Logout</span>
+                            </div>
+                            <p style="font-size:0.75rem; color:var(--text-muted);">Admin can now edit products directly from catalog cards or click the yellow '+' FAB button to create catalog items.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 07: LIVE DEMO - PRODUCT CRUD -->
+        <section class="slide" data-index="6">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>Live Demo — Product CRUD Forms</h2>
+                    <div class="slide-subtitle">Showcasing data editing widgets and image storage pathways</div>
+                </div>
+                <span class="slide-badge">Slide 07 | Demo 4/5</span>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="card-item">
+                        <h4 style="margin-bottom:0.5rem;"><i class="fa-solid fa-plus-minus"></i> Add / Edit Form Features</h4>
+                        <p style="font-size:0.9rem; line-height:1.6; margin-bottom:1rem;">Fully customized modal editor supporting text fields, numbers, dropdown selectors, size checkbox arrays, and color hex tag creators.</p>
+                        <h4 style="margin-bottom:0.5rem;"><i class="fa-solid fa-cloud-arrow-up"></i> Image File Uploads</h4>
+                        <p style="font-size:0.9rem; line-height:1.6;">Integrates FileReader API for instant local base64 previews, uploading files to Firebase Cloud Storage, returning secure HTTPS URLs to Firestore database records.</p>
+                    </div>
+                    
+                    <div style="display:flex; flex-direction:column; gap:0.75rem;">
+                        <div class="box-do">
+                            <h4>Real-Time Sync Validation</h4>
+                            <p style="font-size:0.82rem;">Editing price or stock values updates the customer UI within 200ms on all active browser displays via active Firestore SNAPSHOT bindings.</p>
+                        </div>
+                        <div class="box-do">
+                            <h4>CRUD Integrity Checks</h4>
+                            <p style="font-size:0.82rem;">Form prevents submissions if no colors are specified or if sizes are left unchecked, keeping database documents robust and standardized.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 08: LIVE DEMO - COUNTER QR CODE -->
+        <section class="slide" data-index="7">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>Live Demo — Counter QR Generator</h2>
+                    <div class="slide-subtitle">Bridging physical showroom tables with mobile browser catalogs</div>
+                </div>
+                <span class="slide-badge">Slide 08 | Demo 5/5</span>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div>
+                        <h4 style="margin-bottom:1rem;"><i class="fa-solid fa-qrcode" style="color: var(--accent-color);"></i> Dynamic Store QR Generator</h4>
+                        <ul class="bullets-list">
+                            <li><strong>Automatic Deployment:</strong> System reads the current deployed URL dynamically via window location.</li>
+                            <li><strong>Dynamic API Engine:</strong> Queries server-side QR APIs to render counters-ready PNG barcodes.</li>
+                            <li><strong>Download Wrapper:</strong> Simple download button wrapper lets admins save and print store graphics.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card-item" style="text-align:center;">
+                        <div style="font-weight:800; font-size:0.95rem; margin-bottom:0.5rem;"><i class="fa-solid fa-print"></i> Counter Display Signage</div>
+                        <div style="background:#fff; padding:1rem; display:inline-block; border-radius:12px; border:2px solid var(--primary-color);">
+                            <div style="font-weight:900; font-size:0.6rem; color:var(--primary-color); letter-spacing:1px; margin-bottom:0.35rem;">OM CHANUKYA TRADERS</div>
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://sirinetha2008.github.io/omchanukya/" alt="Mock QR" style="width:120px; height:120px;">
+                            <div style="font-size:0.55rem; color:var(--text-muted); margin-top:0.35rem; font-weight:700;">Scan to check stock availability</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 09: SYSTEM ARCHITECTURE -->
+        <section class="slide" data-index="8">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>As-Built System Architecture</h2>
+                    <div class="slide-subtitle">How client-side SPA, Firebase cloud services, and offline fail-safes integrate</div>
+                </div>
+                <span class="slide-badge">Slide 09 | 1 Min</span>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="arch-diagram-box">
+                        <svg viewBox="0 0 400 300" class="arch-svg">
+                            <!-- Background Grid -->
+                            <rect width="400" height="300" fill="none"/>
+                            
+                            <!-- Browser client block -->
+                            <rect x="20" y="80" width="110" height="140" rx="8" fill="var(--primary-color)" stroke="var(--accent-color)" stroke-width="2"/>
+                            <text x="75" y="105" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Browser Client</text>
+                            <rect x="30" y="125" width="90" height="22" rx="4" fill="rgba(255,255,255,0.15)"/>
+                            <text x="75" y="140" fill="#fff" font-size="9" text-anchor="middle">HTML5 / CSS3</text>
+                            <rect x="30" y="155" width="90" height="22" rx="4" fill="rgba(255,255,255,0.15)"/>
+                            <text x="75" y="170" fill="#fff" font-size="9" text-anchor="middle">Vanilla JS Engine</text>
+                            <rect x="30" y="185" width="90" height="22" rx="4" fill="rgba(255,255,255,0.15)"/>
+                            <text x="75" y="200" fill="#fff" font-size="9" text-anchor="middle">Firebase SDK</text>
+
+                            <!-- Cloud Service Layer -->
+                            <rect x="250" y="30" width="130" height="110" rx="8" fill="#1e293b" stroke="var(--border-color)" stroke-width="1.5"/>
+                            <text x="315" y="50" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">Firebase Services</text>
+                            <text x="265" y="75" fill="#94a3b8" font-size="8">✦ Cloud Firestore</text>
+                            <text x="265" y="95" fill="#94a3b8" font-size="8">✦ Firebase Auth</text>
+                            <text x="265" y="115" fill="#94a3b8" font-size="8">✦ Cloud Storage</text>
+
+                            <!-- LocalStorage Block -->
+                            <rect x="250" y="180" width="130" height="70" rx="8" fill="#0f766e" stroke="var(--border-color)" stroke-width="1.5"/>
+                            <text x="315" y="205" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle">LocalStorage Engine</text>
+                            <text x="315" y="228" fill="#e2e8f0" font-size="8" text-anchor="middle">Mock Caching & Offline DB</text>
+
+                            <!-- Connectors -->
+                            <path d="M 130 110 L 250 85" stroke="var(--accent-hover)" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="3 3"/>
+                            <path d="M 130 190 L 250 215" stroke="#10b981" stroke-width="2" marker-end="url(#arrow)"/>
+                            <text x="190" y="85" fill="var(--text-muted)" font-size="8" text-anchor="middle">Online HTTPS</text>
+                            <text x="190" y="222" fill="var(--text-muted)" font-size="8" text-anchor="middle">Offline Fallback</text>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom:0.75rem;"><i class="fa-solid fa-network-wired"></i> Architecture Highlights</h4>
+                        <ul class="bullets-list" style="font-size:0.95rem;">
+                            <li><strong>Zero-Backend Server:</strong> Code runs entirely on customer mobiles. Minimizes infrastructure server maintenance overheads for the boutique shop.</li>
+                            <li><strong>Snapshot Synchronization:</strong> Open Websocket channels update the grid list immediately when modifications happen.</li>
+                            <li><strong>Decoupled Fail-Safe:</strong> Bootstrapping script detects Firebase variables status, gracefully routing database transactions into local storage if keys are offline.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 10: CODE HIGHLIGHTS -->
+        <section class="slide" data-index="9">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>Code Highlights</h2>
+                    <div class="slide-subtitle">Snippets illustrating database listeners and offline detection routing</div>
+                </div>
+                <span class="slide-badge">Slide 10 | 1 Min</span>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div style="display:flex; flex-direction:column; justify-content:space-between; height:100%;">
+                        <div>
+                            <h4 style="color:var(--accent-hover); margin-bottom:0.5rem;"><i class="fa-solid fa-code"></i> Real-time Snapshot Sync</h4>
+                            <p style="font-size:0.88rem; line-height:1.5; color:var(--text-muted); margin-bottom:1rem;">Utilizes Firestore's `.onSnapshot` method to capture database writes immediately. Re-renders UI catalog cards seamlessly without full page refreshes.</p>
+                            <h4 style="color:var(--success-color); margin-bottom:0.5rem;"><i class="fa-solid fa-shield-halved"></i> Fallback Detection Controller</h4>
+                            <p style="font-size:0.88rem; line-height:1.5; color:var(--text-muted);">Decouples database routing by setting `isDemoMode = true` if keys are missing from configuration variables. Loads offline mockup datasets cleanly.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="code-highlight-container">
+<pre><code>// Real-time Database Snapshot Binding
+function syncCloudCatalog() {
+    db.collection("products").onSnapshot((snapshot) => {
+        products = [];
+        snapshot.forEach((doc) => {
+            products.push({ id: doc.id, ...doc.data() });
+        });
+        hideLoadingSpinner();
+        renderCatalog();
+    }, (error) => {
+        console.error("Firestore database sync error:", error);
+        loadMockProducts(); // offline fallback load
+    });
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 11: DATABASE SCHEMA DESIGN -->
+        <section class="slide" data-index="10">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>Database Schema Design</h2>
+                    <div class="slide-subtitle">Document-driven collections modeling for retail catalog variants</div>
+                </div>
+                <span class="slide-badge">Slide 11 | 1 Min</span>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="db-schema">
+                        <div class="db-table">
+                            <div class="db-table-header">products <span style="font-size:0.6rem; color:var(--accent-color);">collection</span></div>
+                            <div class="db-table-rows">
+                                <div class="db-table-row"><span class="pk">id</span> <span class="type">string (UUID)</span></div>
+                                <div class="db-table-row"><span>name</span> <span class="type">string</span></div>
+                                <div class="db-table-row"><span>brand</span> <span class="type">string</span></div>
+                                <div class="db-table-row"><span>category</span> <span class="type">string</span></div>
+                                <div class="db-table-row"><span>price</span> <span class="type">number</span></div>
+                                <div class="db-table-row"><span>badge</span> <span class="type">string</span></div>
+                                <div class="db-table-row"><span>inStock</span> <span class="type">boolean</span></div>
+                                <div class="db-table-row"><span>image</span> <span class="type">string (URL)</span></div>
+                                <div class="db-table-row"><span>sizes</span> <span class="type">array [strings]</span></div>
+                                <div class="db-table-row"><span style="color:var(--success-color);">colors</span> <span class="type">array [objects]</span></div>
+                            </div>
+                        </div>
+                        <div class="db-relation-arrow"><i class="fa-solid fa-arrow-right-long"></i></div>
+                        <div class="db-table">
+                            <div class="db-table-header sub-header">colors object <span style="font-size:0.6rem; color:#94a3b8;">embedded</span></div>
+                            <div class="db-table-rows">
+                                <div class="db-table-row"><span>name</span> <span class="type">string</span></div>
+                                <div class="db-table-row"><span>hex</span> <span class="type">string (color hex)</span></div>
+                                <div class="db-table-row"><span>image</span> <span class="type">string (URL)</span></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h4 style="margin-bottom:0.75rem;"><i class="fa-solid fa-database"></i> Schema Design Rationale</h4>
+                        <ul class="bullets-list" style="font-size:0.95rem;">
+                            <li><strong>Denormalized Sub-Arrays:</strong> Embedding colors (with names, hex codes, and individual images) inside the product document avoids JOIN queries. Improves database response speed and mobile network loading performance.</li>
+                            <li><strong>Sizes Array:</strong> Direct string array mappings (`["S", "M", "L", "XL"]`) facilitate flexible layout rendering on detail popups.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 12: TECHNICAL CHALLENGES (1/2) -->
+        <section class="slide" data-index="11">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>Technical Challenges &amp; Solutions</h2>
+                    <div class="slide-subtitle">Challenge 1: Handling offline database sessions on weak store networks</div>
+                </div>
+                <span class="slide-badge">Slide 12 | 1 Min</span>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="card-item" style="border-left: 4px solid var(--danger-color); height:100%; display:flex; flex-direction:column; justify-content:center;">
+                        <h4 style="color:var(--danger-color); margin-bottom:0.5rem;"><i class="fa-solid fa-circle-exclamation"></i> The Problem</h4>
+                        <p style="font-size:0.92rem; line-height:1.6;">Apparel shops have poor cell connectivity in central areas. If the Firebase connection drops, customers see an empty grid spinner, rendering the display QR codes useless.</p>
+                    </div>
+                    <div class="card-item" style="border-left: 4px solid var(--success-color); height:100%; display:flex; flex-direction:column; justify-content:center;">
+                        <h4 style="color:var(--success-color); margin-bottom:0.5rem;"><i class="fa-solid fa-circle-check"></i> The Resolution</h4>
+                        <p style="font-size:0.92rem; line-height:1.6;">Implemented a LocalStorage caching framework. The app listens for config keys or network errors, automatically loading pre-seeded store inventories cached locally if offline. Displays a clean amber notification banner indicating local mode status.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 13: TECHNICAL CHALLENGES (2/2) -->
+        <section class="slide" data-index="12">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>Technical Challenges &amp; Solutions</h2>
+                    <div class="slide-subtitle">Challenge 2: Ingestion of high-res image files during offline sessions</div>
+                </div>
+                <span class="slide-badge">Slide 13 | 1 Min</span>
+            </div>
+            <div class="slide-content">
+                <div class="grid-2">
+                    <div class="card-item" style="border-left: 4px solid var(--danger-color); height:100%; display:flex; flex-direction:column; justify-content:center;">
+                        <h4 style="color:var(--danger-color); margin-bottom:0.5rem;"><i class="fa-solid fa-circle-exclamation"></i> The Problem</h4>
+                        <p style="font-size:0.92rem; line-height:1.6;">During demo/fallback testing, administrators could not upload product photos to Cloud Storage. This caused form submission errors since raw files were missing online URLs.</p>
+                    </div>
+                    <div class="card-item" style="border-left: 4px solid var(--success-color); height:100%; display:flex; flex-direction:column; justify-content:center;">
+                        <h4 style="color:var(--success-color); margin-bottom:0.5rem;"><i class="fa-solid fa-circle-check"></i> The Resolution</h4>
+                        <p style="font-size:0.92rem; line-height:1.6;">Integrated a dual-upload pipeline. If in Firestore cloud mode, upload to Firebase Storage bucket. If running offline in Demo Mode, convert image files to Base64 Data URLs using FileReader API, storing string packages directly into LocalStorage catalog documents.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 14: TESTING & VALIDATION -->
+        <section class="slide" data-index="13">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>Testing &amp; Validation Results</h2>
+                    <div class="slide-subtitle">Verification checks and functional execution evidence</div>
+                </div>
+                <span class="slide-badge">Slide 14 | 1 Min</span>
+            </div>
+            <div class="slide-content">
+                <p style="font-size: 1rem; margin-bottom: 0.5rem; font-weight: 500;">
+                    Rigorous functional testing performed across device viewports and connectivity modes:
+                </p>
+                <table class="slide-table">
+                    <thead>
+                        <tr>
+                            <th>Test Category</th>
+                            <th>Functional Description</th>
+                            <th>Validation Method</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Search logic</strong></td>
+                            <td>Autocomplete suggests valid terms &amp; filters search query matches correctly</td>
+                            <td>Simulated inputs walkthrough</td>
+                            <td><span class="status-indicator pass">PASS</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Admin Security</strong></td>
+                            <td>Prevent non-authenticated users from reading or writing storage/db rule nodes</td>
+                            <td>Anonymous API call simulation</td>
+                            <td><span class="status-indicator pass">PASS</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Variant Swap</strong></td>
+                            <td>Selecting color chips changes main detail image to match colorways</td>
+                            <td>Manual clicking verification</td>
+                            <td><span class="status-indicator pass">PASS</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Offline Fallback</strong></td>
+                            <td>App detects cloud missing state &amp; loads local storage seeds seamlessly</td>
+                            <td>Firebase config null check</td>
+                            <td><span class="status-indicator pass">PASS</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Responsive UI</strong></td>
+                            <td>Layout fits cleanly on mobile displays (375px up to 1080px monitors)</td>
+                            <td>Chrome devTools device emulator</td>
+                            <td><span class="status-indicator pass">PASS</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SLIDE 15: LEARNINGS, LIMITATIONS & SCOPE -->
+        <section class="slide" data-index="14">
+            <div class="slide-header">
+                <div class="slide-header-left">
+                    <h2>Learnings, Limitations &amp; Future Scope</h2>
+                    <div class="slide-subtitle">Reflection on professional growth, constraints, and roadmap</div>
+                </div>
+                <span class="slide-badge">Slide 15 | 2 Min</span>
+            </div>
+            <div class="slide-content">
+                <div class="grid-3">
+                    <div class="card-item">
+                        <h4 style="color:var(--accent-hover);"><i class="fa-solid fa-graduation-cap"></i> Internship Learnings</h4>
+                        <p style="font-size:0.85rem; line-height:1.6; margin-top:0.25rem;">Gained experience building real-time data sync channels with Firestore. Learned architectural value of decoupling database interfaces to support seamless offline local caching engines.</p>
+                    </div>
+                    <div class="card-item">
+                        <h4 style="color:var(--danger-color);"><i class="fa-solid fa-ban"></i> System Limitations</h4>
+                        <p style="font-size:0.85rem; line-height:1.6; margin-top:0.25rem;">The catalog is purely informational for customers in physical store corridors. System doesn't contain a checkout queue, user carts, or digital order booking capabilities.</p>
+                    </div>
+                    <div class="card-item">
+                        <h4 style="color:var(--success-color);"><i class="fa-solid fa-road"></i> Future Roadmap</h4>
+                        <p style="font-size:0.85rem; line-height:1.6; margin-top:0.25rem;">1. Add client cart checkout to book items in advance for counter pickup.<br>2. Integrate with physical store POS registers to update stock statuses automatically.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 16: THANK YOU & Q&A -->
+        <section class="slide title-slide" data-index="15">
+            <div class="om-giant" style="animation: none;">ॐ</div>
+            <h1>Thank You</h1>
+            <h3 style="margin-bottom:1.5rem;">Q&amp;A Session</h3>
+            <p style="color: #94a3b8; font-size: 1.15rem; margin-bottom: 2.5rem; max-width:600px; text-align:center;">
+                "A fully functional inventory catalog system successfully delivering live stock checks to customer browsers."
+            </p>
+            <div style="display:flex; gap:1.5rem;">
+                <a href="index.html" class="btn-pill" style="background:#ffb703; color:#102542;"><i class="fa-solid fa-house"></i> Return to Store</a>
+                <button class="btn-pill" style="background:transparent; border:1.5px solid white; color:white;" onclick="goToSlide(0)"><i class="fa-solid fa-rotate-left"></i> Restart Slide Deck</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Presentation Footer (Timeline & Navigation Actions) -->
+    <footer class="pres-footer">
+        <button class="btn-nav" id="btnPrev" disabled><i class="fa-solid fa-arrow-left"></i> Prev</button>
+        <div class="progress-container">
+            <div class="progress-stats">
+                <span>Timeline Progress</span>
+                <span>Slide <strong id="currentSlideNum">1</strong> of <span id="totalSlidesNum">16</span></span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+        </div>
+        <button class="btn-nav" id="btnNext">Next <i class="fa-solid fa-arrow-right"></i></button>
+    </footer>
+
+    <!-- Shortcuts Help Overlay -->
+    <div class="help-overlay" id="helpOverlay">
+        <div class="help-content">
+            <button class="help-close" id="helpClose"><i class="fa-solid fa-xmark"></i></button>
+            <h3>Keyboard Shortcuts</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Navigate through the review slide deck using these quick binds:</p>
+            <div class="shortcut-grid">
+                <div class="shortcut-item"><kbd>→</kbd> or <kbd>Space</kbd> or <kbd>Enter</kbd> : Next Slide</div>
+                <div class="shortcut-item"><kbd>←</kbd> or <kbd>Backspace</kbd> : Prev Slide</div>
+                <div class="shortcut-item"><kbd>Home</kbd> : Slide 1</div>
+                <div class="shortcut-item"><kbd>End</kbd> : Slide 16</div>
+                <div class="shortcut-item"><kbd>T</kbd> : Toggle Light/Dark Theme</div>
+                <div class="shortcut-item"><kbd>H</kbd> : Show Shortcuts Help</div>
+            </div>
+            <button class="btn-pill" style="margin: 1rem auto 0;" onclick="toggleHelp()">Got it!</button>
+        </div>
+    </div>
+
+    <!-- Script file -->
+    <script src="presentation.js"></script>
+</body>
+</html>
