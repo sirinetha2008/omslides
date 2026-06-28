@@ -1,968 +1,648 @@
-// --- Firebase Configuration ---
-// TODO: Replace this placeholder config with your actual Firebase Project config from the Firebase Console!
-const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT_ID.appspot.com",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    appId: "YOUR_APP_ID"
+// Presentation State
+let currentSlideIndex = 0;
+const slides = document.querySelectorAll('.slide');
+const totalSlides = slides.length;
+const slideSelect = document.getElementById('slideSelect');
+const slideCounter = document.getElementById('slideCounter');
+const progressBar = document.getElementById('progressBar');
+const slidesWrapper = document.getElementById('slidesWrapper');
+
+// Transition Styles list
+const transitions = ['transition-slide', 'transition-fade', 'transition-zoom', 'transition-flip'];
+let currentTransition = 'transition-slide';
+
+// Speaker Notes Data
+const speakerNotes = [
+  // Slide 1
+  "Welcome the reviewers. State your name, your role, and the project title. Emphasize that today you are presenting the fully completed Om Chanukya Traders Product Catalog System. This is the culmination of your entire internship journey, delivering a working product.",
+  
+  // Slide 2
+  "Provide a crisp recap of the project journey. Keep it to one sentence per phase. Anchor the reviewers by explaining the customer friction you observed, the research metrics on size inquiries, and how this led to the QR-code zero-install catalog system.",
+  
+  // Slide 3
+  "Explain the overall system deliverables. State the final outcome clearly. Point out the checklist of completed modules, and proactively address the descoped online checkout module: explain that since customers check out at store POS desks, digital checkout would add friction, proving you understand the operational context.",
+  
+  // Slide 4
+  "Describe the presentation structure and budget. Reassure reviewers that the live demo takes up the largest block (5-6 min) because completeness is key. Explain that you have budgeted time for code, database design, and testing, keeping the entire presentation within the 15-20 min limit.",
+  
+  // Slide 5
+  "Demonstrate the mobile customer catalog portal. Detail the physical scanning flow, explain how QR parameters auto-route them to the correct section, and mention the autocomplete engine that minimizes mobile typing.",
+  
+  // Slide 6
+  "Show the secure Admin Portal. Focus on the secure login mechanism, explain the visual active indicator in the header that alerts managers they are in Admin Mode, and point out the explicit Exit button to log out safely.",
+  
+  // Slide 7
+  "Walk the reviewers through the system component diagram. Trace data flows from customer search requests down to cache layers. Explain why this serverless design is zero-cost and highly resilient for retail store deployments.",
+  
+  // Slide 8
+  "Detail the database schema. Explain that you normalized the Category collection away from the Product table. Discuss the design rationale: keeping category indices independent ensures counter QR codes remain static and valid even if product categories are renamed.",
+  
+  // Slide 9
+  "Present your code highlight. Explain this exact snippet line-by-line: how you set up a custom 200ms debounce timeout to prevent laggy search updates. Point out that this custom algorithm keeps search rendering under 15ms on mobile devices.",
+  
+  // Slide 10
+  "Explain Technical Challenge 1. Follow the structure: what the problem was (mobile keyboard stutters) -> what you tried first (redrawing entire DOM catalog list) -> why it failed (excessive browser writes) -> what you did instead (DocumentFragments cache swap) -> what you learned.",
+  
+  // Slide 11
+  "Explain Technical Challenge 2. Follow the structure: what the problem was (blurry canvas QR codes printed for hangers) -> what you tried first (canvas image exports) -> why it failed (raster pixelation on high-res printers) -> what you did instead (vector SVGs and print CSS) -> what you learned.",
+  
+  // Slide 12
+  "Show your testing results. Emphasize that all tests are fully complete. Point out the Safari viewport height rendering issue you resolved, and how you fixed search bar spaces bugs to handle realistic user input.",
+  
+  // Slide 13
+  "Share your learnings. Be genuine and specific. Discuss how mastering vanilla JS DOM operations taught you performance fundamentals, and how regular merchant check-ins saved development time by preventing unnecessary payment features.",
+  
+  // Slide 14
+  "Acknowledge current system limitations honestly: manual stock entries and single-shop limits. Connect this logically to the future roadmap, explaining how barcode scanner API integrations will automate stock counts.",
+  
+  // Slide 15
+  "Review the deliverables checklists. Confirm that all six graduation deliverables (system, report, architecture, ERD, testing evidence, backup recording) are 100% ready. This shows professional readiness and complete closure.",
+  
+  // Slide 16
+  "Pitch Rehearsal Simulator: Use this interactive tool to practice timing your script. Read the custom script aloud, tracking the time to ensure you stay under the 6-minute demo target.",
+  
+  // Slide 17
+  "Evaluation Scorecard: Review each of the 11 evaluation rubrics. Rate yourself honestly to target potential questions. Make sure you can defend database design, architecture separation, and testing outcomes.",
+  
+  // Slide 18
+  "Wrap up your presentation. Reiterate the golden rule: a working demo, a deep understanding of code decisions, and honesty about future improvements show engineering maturity. Open up the floor for Q&A."
+];
+
+// Timeline Slider Data
+const timelineDetails = [
+  { title: "Recap (1 min)", desc: "Slide 2. Anchors reviewers in the core retail problem, store traffic research, and design vision. Set a clean, professional tone." },
+  { title: "System Overview (1 min)", desc: "Slide 3. Summarize outcomes, features delivered, and address descope choices. Establishes transparency early." },
+  { title: "Live Demo (5–6 min)", desc: "Slides 5-6. The critical core of the session. Walk through customer scan to admin stock update. Must be live, with backup ready." },
+  { title: "Arch & Code (3 min)", desc: "Slides 7-9. Deep dive into SPA structure, normalized schemas, and code snippets like search debouncing." },
+  { title: "Challenges (2 min)", desc: "Slides 10-11. Share technical problems like DOM reflow bottlenecks and SVG print scaling. Shows engineering growth." },
+  { title: "Learnings & Close (2 min)", desc: "Slides 12-15. Reflect on vanilla JS performance, testing validations, limitations, POS roadmap, and closure." }
+];
+
+// ERD Data
+const erdExplanations = {
+  "ent-product": "<strong>Product Entity:</strong> Stores item details (PK id, brand, price, stock quantity, availability flag). Design decision: normalized with category_id foreign key to prevent redundant schema duplications.",
+  "ent-category": "<strong>Category Entity:</strong> Mapped to physical store display counters using `counter_code`. Keeping this independent allows changing category descriptions without breaking printed QR codes.",
+  "ent-admin": "<strong>Admin Credentials Entity:</strong> Separated from customer access tables. Houses hashed passwords and last login timestamps to secure stock adjustment endpoints."
 };
 
-// Check if Firebase keys are still placeholder to decide whether to run in Demo Mode
-const isDemoMode = !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("YOUR_");
-
-// --- Global Application State ---
-let products = [];
-let isAdminMode = false;
-let activeCategory = 'all';
-let selectedAdminColors = [];
-let currentEditProductId = null;
-let db, auth, storage;
-
-const SEARCH_SUGGESTIONS = [
-    "polo t-shirts", 
-    "shirts", 
-    "pants", 
-    "shorts", 
-    "pyjamas", 
-    "inners", 
-    "towels",
-    "cotton"
+// Scorecard Criteria
+const evaluationCriteria = [
+  { name: "Completeness of Deliverables", desc: "All planned features delivered, descoped items justified." },
+  { name: "Functionality of Demo", desc: "Catalog runs end-to-end; handles realistic inputs." },
+  { name: "Technical Depth", desc: "Understanding code snippet lines; explaining decisions." },
+  { name: "Architecture Quality", desc: "Logical separation of concerns; components clean." },
+  { name: "Database Design", desc: "ERD well-structured; normalization justified." },
+  { name: "Problem-Solving Maturity", desc: "Technical challenges described with logical fixes." },
+  { name: "Testing & Validation", desc: "Evidence of manual validation; bug fixes documented." },
+  { name: "Learnings & Limitations", desc: "Genuine personal reflection; honest system limitations." },
+  { name: "Future Scope", desc: "Realistic improvements grounded in current limits." },
+  { name: "Slide Design & Layout", desc: "Clean slides, consistent formatting, readable text." },
+  { name: "Communication & Confidence", desc: "Clear delivery, timed under 20 mins, ready for Q&A." }
 ];
 
-// Seed items for fresh database initialization
-const SEED_PRODUCTS = [
-    {
-        name: "Classic Linen Solid Shirt",
-        brand: "Chanukya Premium",
-        category: "Shirts",
-        price: 999,
-        description: "Crafted from 100% premium Belgian linen, this breathable solid shirt offers a relaxed yet tailored fit. Perfect for casual dates, business-casual days, or summer outings.",
-        badge: "Best Seller",
-        inStock: true,
-        image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&auto=format&fit=crop",
-        colors: [
-            { name: "Pure White", hex: "#ffffff", image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&auto=format&fit=crop" },
-            { name: "Soft Blue", hex: "#bae6fd", image: "https://images.unsplash.com/photo-1603252109303-2751441dd157?w=600&auto=format&fit=crop" },
-            { name: "Mint Green", hex: "#a7f3d0", image: "https://images.unsplash.com/photo-1607345366928-199ea26cfe3e?w=600&auto=format&fit=crop" }
-        ],
-        sizes: ["S", "M", "L", "XL", "XXL"]
-    },
-    {
-        name: "Premium Pique Polo T-Shirt",
-        brand: "Chanukya Premium",
-        category: "Shirts",
-        price: 649,
-        description: "A timeless classic. Knit from double-mercerized combed cotton for a rich feel and supreme durability. Finished with flat-knit collar and cuffs.",
-        badge: "New Arrival",
-        inStock: true,
-        image: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=600&auto=format&fit=crop",
-        colors: [
-            { name: "Charcoal", hex: "#374151", image: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=600&auto=format&fit=crop" },
-            { name: "Burgundy", hex: "#7f1d1d", image: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?w=600&auto=format&fit=crop" },
-            { name: "Royal Navy", hex: "#1e3a8a", image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&auto=format&fit=crop" }
-        ],
-        sizes: ["M", "L", "XL"]
-    },
-    {
-        name: "Urban Stretch Chino Pants",
-        brand: "Chanukya Comfort",
-        category: "Pants",
-        price: 1299,
-        description: "Engineered with 4-way stretch twill fabric. Features a modern slim-fit shape, breathable cotton build, and deep safety pockets for phone and keys.",
-        badge: "",
-        inStock: true,
-        image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&auto=format&fit=crop",
-        colors: [
-            { name: "Khaki Tan", hex: "#d7c0a3", image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?w=600&auto=format&fit=crop" },
-            { name: "Slate Grey", hex: "#4b5563", image: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=600&auto=format&fit=crop" },
-            { name: "Midnight Black", hex: "#111827", image: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&auto=format&fit=crop" }
-        ],
-        sizes: ["30", "32", "34", "36"]
-    },
-    {
-        name: "Dry-Fit Lounge Shorts",
-        brand: "Active Wear",
-        category: "Shorts",
-        price: 499,
-        description: "Super lightweight, quick-dry lounge shorts designed with breathable mesh lining, zipper security pockets, and comfortable elastic waistband.",
-        badge: "Hot",
-        inStock: true,
-        image: "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=600&auto=format&fit=crop",
-        colors: [
-            { name: "Steel Grey", hex: "#6b7280", image: "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=600&auto=format&fit=crop" },
-            { name: "Jet Black", hex: "#000000", image: "https://images.unsplash.com/photo-1519766304817-4f37bda74a27?w=600&auto=format&fit=crop" }
-        ],
-        sizes: ["S", "M", "L", "XL"]
-    },
-    {
-        name: "Flannel Plaid Comfort Pyjamas",
-        brand: "Lounge Wear",
-        category: "Pyjamas",
-        price: 899,
-        description: "Ultra-cozy nightwear flannel pyjamas woven with premium long-staple cotton fibers. Features two side pockets and mock-fly button detailed front.",
-        badge: "Cozy Wear",
-        inStock: false,
-        image: "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=600&auto=format&fit=crop",
-        colors: [
-            { name: "Red Plaid", hex: "#b91c1c", image: "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=600&auto=format&fit=crop" },
-            { name: "Forest Plaid", hex: "#065f46", image: "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=600&auto=format&fit=crop" }
-        ],
-        sizes: ["M", "L", "XL", "XXL"]
-    },
-    {
-        name: "Premium Turkish Cotton Bath Towel",
-        brand: "Chanukya Home",
-        category: "Towels",
-        price: 799,
-        description: "Woven from 100% genuine Turkish cotton with a high density weight of 700 GSM. Extra thick, ultra-absorbent, and velvety soft for a spa-like bathing experience.",
-        badge: "Pure Cotton",
-        inStock: true,
-        image: "https://images.unsplash.com/photo-1616627561950-9f746e330187?w=600&auto=format&fit=crop",
-        colors: [
-            { name: "Ocean Teal", hex: "#0f766e", image: "https://images.unsplash.com/photo-1616627561950-9f746e330187?w=600&auto=format&fit=crop" },
-            { name: "Sand Beige", hex: "#d1fae5", image: "https://images.unsplash.com/photo-1546554137-f86b9593a222?w=600&auto=format&fit=crop" },
-            { name: "Peach Coral", hex: "#fecdd3", image: "https://images.unsplash.com/photo-1563291074-2bf8677ac0e5?w=600&auto=format&fit=crop" }
-        ],
-        sizes: ["Standard"]
-    }
-];
+let criteriaScores = new Array(evaluationCriteria.length).fill(5);
 
-// --- Initialization ---
-document.addEventListener("DOMContentLoaded", () => {
-    loadTheme();
-    initAppMode();
-    initEventListeners();
-    populateSuggestions("");
-    setupQrCode();
+// Presenter Timer variables
+let timerInterval;
+let timerSeconds = 0;
+let timerRunning = false;
+
+/* --- Slide Navigation Logic --- */
+
+function initSlides() {
+  // Populate Slide Select dropdown
+  slideSelect.innerHTML = '';
+  slides.forEach((slide, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = `Slide ${idx + 1}: ${getSlideTitle(idx)}`;
+    slideSelect.appendChild(opt);
+  });
+
+  showSlide(0);
+}
+
+function getSlideTitle(index) {
+  const slide = slides[index];
+  const h2 = slide.querySelector('h2');
+  if (h2) return h2.textContent;
+  const h1 = slide.querySelector('h1');
+  if (h1) return h1.textContent;
+  return `Slide ${index + 1}`;
+}
+
+function showSlide(index) {
+  if (index < 0 || index >= totalSlides) return;
+  
+  // Transition logic
+  slides[currentSlideIndex].classList.remove('active');
+  currentSlideIndex = index;
+  slides[currentSlideIndex].classList.add('active');
+
+  // Update HUD
+  slideSelect.value = index;
+  slideCounter.textContent = `Slide ${index + 1} of ${totalSlides}`;
+  const percent = Math.round((index / (totalSlides - 1)) * 100);
+  progressBar.style.width = `${percent}%`;
+
+  // Update Presenter Mode elements if active
+  updatePresenterConsole();
+
+  // Highlight active parts inside slides if relevant
+  triggerSlideInteractions(index);
+}
+
+function prevSlide() {
+  if (currentSlideIndex > 0) {
+    showSlide(currentSlideIndex - 1);
+  } else {
+    showToast("You are on the first slide.");
+  }
+}
+
+function nextSlide() {
+  if (currentSlideIndex < totalSlides - 1) {
+    showSlide(currentSlideIndex + 1);
+  } else {
+    showToast("End of presentation. Thank you!");
+  }
+}
+
+/* --- Slide Event Listeners --- */
+
+// Keyboard Navigation
+document.addEventListener('keydown', (e) => {
+  // Disable slide nav if user is typing inside input boxes
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
+    return;
+  }
+  
+  switch(e.key) {
+    case 'ArrowLeft':
+    case 'PageUp':
+      prevSlide();
+      break;
+    case 'ArrowRight':
+    case 'Space':
+    case 'PageDown':
+    case 'Enter':
+      e.preventDefault();
+      nextSlide();
+      break;
+    case 'Home':
+      showSlide(0);
+      break;
+    case 'End':
+      showSlide(totalSlides - 1);
+      break;
+  }
 });
 
-// --- Theme Management ---
-function loadTheme() {
-    const savedTheme = localStorage.getItem("om_chanukya_theme") || "light";
-    document.body.setAttribute("data-theme", savedTheme);
-    updateThemeIcon(savedTheme);
+// Wheel Navigation
+let lastWheelTime = 0;
+document.addEventListener('wheel', (e) => {
+  // Prevent fast scrolling triggers
+  const now = Date.now();
+  if (now - lastWheelTime < 800) return;
+  
+  // Verify scroll is inside slide container (not in scrollable text boxes)
+  if (e.target.closest('.script-inputs') || e.target.closest('.script-preview') || e.target.closest('.criteria-list') || e.target.closest('.code-container') || e.target.closest('.speaker-notes-content')) {
+    return;
+  }
+
+  if (e.deltaY > 50) {
+    nextSlide();
+    lastWheelTime = now;
+  } else if (e.deltaY < -50) {
+    prevSlide();
+    lastWheelTime = now;
+  }
+});
+
+// Swipe gestures
+let touchStartX = 0;
+let touchStartY = 0;
+document.addEventListener('touchstart', (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
+}, false);
+
+document.addEventListener('touchend', (e) => {
+  const touchEndX = e.changedTouches[0].screenX;
+  const touchEndY = e.changedTouches[0].screenY;
+  
+  const diffX = touchEndX - touchStartX;
+  const diffY = touchEndY - touchStartY;
+  
+  // Horizontal swipe check
+  if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 60) {
+    if (diffX > 0) {
+      prevSlide();
+    } else {
+      nextSlide();
+    }
+  }
+}, false);
+
+// Slide select dropdown listener
+slideSelect.addEventListener('change', (e) => {
+  showSlide(parseInt(e.target.value));
+});
+
+// Click navigation
+document.getElementById('prevBtn').addEventListener('click', prevSlide);
+document.getElementById('nextBtn').addEventListener('click', nextSlide);
+
+/* --- Toast Notification Utility --- */
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.style.opacity = '1';
+  toast.style.transform = 'translateY(0)';
+  
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(-20px)';
+  }, 2000);
 }
+
+/* --- Theme Switcher --- */
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+themeToggleBtn.addEventListener('click', toggleTheme);
 
 function toggleTheme() {
-    const currentTheme = document.body.getAttribute("data-theme");
-    const newTheme = currentTheme === "dark" ? "light" : "dark";
-    document.body.setAttribute("data-theme", newTheme);
-    localStorage.setItem("om_chanukya_theme", newTheme);
-    updateThemeIcon(newTheme);
-    showToast(`Switched to ${newTheme} mode!`, "info");
+  const body = document.body;
+  const currentTheme = body.getAttribute('data-theme');
+  const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+  body.setAttribute('data-theme', newTheme);
+  localStorage.setItem('slides-theme', newTheme);
+
+  // Update icon
+  const icon = themeToggleBtn.querySelector('i');
+  if (newTheme === 'light') {
+    icon.className = 'fa-solid fa-sun';
+  } else {
+    icon.className = 'fa-solid fa-moon';
+  }
+
+  showToast(`Swapped to ${newTheme} theme.`);
+  
+  // Sync iframe theme if presenter console is active
+  syncIframeTheme(newTheme);
 }
 
-function updateThemeIcon(theme) {
-    const icon = document.querySelector("#themeToggle i");
-    if (theme === "dark") {
-        icon.className = "fa-solid fa-sun";
+function loadSavedTheme() {
+  const savedTheme = localStorage.getItem('slides-theme');
+  if (savedTheme) {
+    document.body.setAttribute('data-theme', savedTheme);
+    const icon = themeToggleBtn.querySelector('i');
+    if (savedTheme === 'light') {
+      icon.className = 'fa-solid fa-sun';
     } else {
-        icon.className = "fa-solid fa-moon";
+      icon.className = 'fa-solid fa-moon';
     }
+  }
 }
 
-// --- App Mode Setup (Firebase vs Demo) ---
-function initAppMode() {
-    if (isDemoMode) {
-        console.warn("Om Chanukya Traders: Running in Demo Mode (localStorage database fallback). Setup your Firebase credentials in app.js for live cloud sync.");
-        
-        // Inject a floating warning banner indicating demo mode
-        const banner = document.createElement("div");
-        banner.style.background = "#ffb703";
-        banner.style.color = "#102542";
-        banner.style.textAlign = "center";
-        banner.style.padding = "6px 12px";
-        banner.style.fontSize = "0.75rem";
-        banner.style.fontWeight = "bold";
-        banner.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Running in Offline Demo Mode. Changes are saved locally on this browser.`;
-        document.body.insertBefore(banner, document.body.firstChild);
-        
-        // Mock Auth check
-        const savedAuth = localStorage.getItem("om_chanukya_demo_auth") === "true";
-        updateAdminStateUI(savedAuth);
-        
-        // Mock Products loader
-        loadMockProducts();
+/* --- Presenter Console Overlay logic --- */
+const presenterOverlay = document.getElementById('presenterOverlay');
+const presenterFrame = document.getElementById('presenterFrame');
+const presSlideCounter = document.getElementById('presSlideCounter');
+const speakerNotesDiv = document.getElementById('speakerNotes');
+
+document.getElementById('presenterModeBtn').addEventListener('click', openPresenterMode);
+document.getElementById('closePresenterBtn').addEventListener('click', closePresenterMode);
+
+document.getElementById('presPrevBtn').addEventListener('click', prevSlide);
+document.getElementById('presNextBtn').addEventListener('click', nextSlide);
+
+function openPresenterMode() {
+  presenterOverlay.classList.add('active');
+  updatePresenterConsole();
+  startTimer();
+  showToast("Presenter Console Opened. Press Esc to exit.");
+}
+
+function closePresenterMode() {
+  presenterOverlay.classList.remove('active');
+  stopTimer();
+}
+
+function updatePresenterConsole() {
+  if (!presenterOverlay.classList.contains('active')) return;
+
+  // Sync index counts
+  presSlideCounter.textContent = `Slide ${currentSlideIndex + 1} of ${totalSlides}`;
+  
+  // Sync slide notes
+  speakerNotesDiv.textContent = speakerNotes[currentSlideIndex] || "No notes available for this slide.";
+
+  // Sync iframe view (use hash or postMessage if possible, or just refresh source)
+  try {
+    const frameWindow = presenterFrame.contentWindow;
+    if (frameWindow && typeof frameWindow.showSlide === 'function') {
+      frameWindow.showSlide(currentSlideIndex);
     } else {
-        try {
-            // Initialize Real Firebase using global firebase namespace
-            firebase.initializeApp(firebaseConfig);
-            db = firebase.firestore();
-            auth = firebase.auth();
-            storage = firebase.storage();
-            
-            // Listen for Real Authentication changes
-            auth.onAuthStateChanged((user) => {
-                updateAdminStateUI(!!user);
-            });
-            
-            // Sync products dynamically in real-time
-            syncCloudCatalog();
-        } catch (error) {
-            console.error("Firebase init failed, switching to fallback:", error);
-            showToast("Firebase connection failed: " + error.message, "error");
-            loadMockProducts();
-        }
+      // Fallback reload matching active index hash
+      presenterFrame.src = `index.html#slide=${currentSlideIndex}`;
     }
+  } catch(e) {
+    // Cross-origin boundaries check (though same domain, standard fallback)
+  }
 }
 
-// --- Admin Session UI Bindings ---
-function updateAdminStateUI(active) {
-    isAdminMode = active;
-    const indicator = document.getElementById("adminModeIndicator");
-    const addFab = document.getElementById("adminAddFab");
-    const qrBtn = document.getElementById("qrOpenBtn");
-    const authBtn = document.getElementById("adminAuthBtn");
-    
-    if (active) {
-        document.body.classList.add("admin-active");
-        indicator.classList.add("active");
-        addFab.classList.add("active");
-        qrBtn.style.display = "flex";
-        authBtn.querySelector("i").className = "fa-solid fa-lock-open";
+function syncIframeTheme(themeName) {
+  try {
+    const frameDoc = presenterFrame.contentDocument || presenterFrame.contentWindow.document;
+    if (frameDoc) {
+      frameDoc.body.setAttribute('data-theme', themeName);
+    }
+  } catch(e) {}
+}
+
+// Esc handler to close presenter view
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && presenterOverlay.classList.contains('active')) {
+    closePresenterMode();
+  }
+});
+
+/* --- Presenter Mode Timer --- */
+const timerDisplay = document.getElementById('timerDisplay');
+document.getElementById('timerStartBtn').addEventListener('click', startTimer);
+document.getElementById('timerPauseBtn').addEventListener('click', pauseTimer);
+document.getElementById('timerResetBtn').addEventListener('click', resetTimer);
+
+function startTimer() {
+  if (timerRunning) return;
+  timerRunning = true;
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    const hrs = String(Math.floor(timerSeconds / 3600)).padStart(2, '0');
+    const mins = String(Math.floor((timerSeconds % 3600) / 60)).padStart(2, '0');
+    const secs = String(timerSeconds % 60).padStart(2, '0');
+    timerDisplay.textContent = `${hrs}:${mins}:${secs}`;
+  }, 1000);
+}
+
+function pauseTimer() {
+  timerRunning = false;
+  clearInterval(timerInterval);
+}
+
+function resetTimer() {
+  pauseTimer();
+  timerSeconds = 0;
+  timerDisplay.textContent = "00:00:00";
+}
+
+function stopTimer() {
+  pauseTimer();
+  resetTimer();
+}
+
+/* --- Slide Interactions controller --- */
+function triggerSlideInteractions(slideIndex) {
+  // Perform actions depending on which slide became active
+  switch(slideIndex) {
+    case 3: // Slide 4: Timeline
+      syncTimelineCard(document.getElementById('timelineSlider').value);
+      break;
+    case 7: // Slide 8: ERD
+      // Reset active entity highlights
+      document.querySelectorAll('.erd-entity').forEach(el => el.classList.remove('active'));
+      document.getElementById('ent-product').classList.add('active');
+      document.getElementById('erdExplanation').innerHTML = erdExplanations['ent-product'];
+      break;
+    case 14: // Slide 15: Checklist
+      updateChecklistGauge();
+      break;
+    case 15: // Slide 16: Script Simulator
+      renderScriptText();
+      break;
+    case 16: // Slide 17: Scorecard
+      renderScorecardList();
+      updateScorecardMeter();
+      break;
+  }
+}
+
+/* --- Slide 4: Timeline Slider Interaction --- */
+const timelineSlider = document.getElementById('timelineSlider');
+timelineSlider.addEventListener('input', (e) => {
+  syncTimelineCard(parseInt(e.target.value));
+});
+
+function syncTimelineCard(stepIndex) {
+  const cards = document.querySelectorAll('.timeline-card');
+  cards.forEach((card, idx) => {
+    if (idx === stepIndex) {
+      card.classList.add('active');
     } else {
-        document.body.classList.remove("admin-active");
-        indicator.classList.remove("active");
-        addFab.classList.remove("active");
-        qrBtn.style.display = "none";
-        authBtn.querySelector("i").className = "fa-solid fa-lock";
+      card.classList.remove('active');
     }
-    renderCatalog();
-}
+  });
 
-// --- Demo Mode Mock Database Controller ---
-function loadMockProducts() {
-    const stored = localStorage.getItem("om_chanukya_products");
-    const deletedIds = JSON.parse(localStorage.getItem("om_chanukya_deleted_ids") || "[]");
-    
-    if (stored) {
-        products = JSON.parse(stored);
-        
-        // Sync any new seed products
-        let updated = false;
-        SEED_PRODUCTS.forEach((seed, idx) => {
-            const mockId = `mock-prod-${idx + 1}`;
-            if (deletedIds.includes(mockId)) return;
-            
-            if (!products.some(p => p.id === mockId)) {
-                products.push({ id: mockId, ...seed });
-                updated = true;
-            }
-        });
-        
-        // Sync color images from SEED_PRODUCTS if missing in local storage cache
-        products.forEach(p => {
-            const seed = SEED_PRODUCTS.find(s => s.name === p.name);
-            if (seed) {
-                p.colors.forEach((col, cIdx) => {
-                    const seedCol = seed.colors[cIdx];
-                    if (seedCol && seedCol.image && !col.image) {
-                        col.image = seedCol.image;
-                        updated = true;
-                    }
-                });
-            }
-        });
-        
-        if (updated) {
-            localStorage.setItem("om_chanukya_products", JSON.stringify(products));
-        }
-    } else {
-        // Initialize with seeds mapped with IDs
-        products = SEED_PRODUCTS.map((seed, idx) => ({
-            id: `mock-prod-${idx + 1}`,
-            ...seed
-        }));
-        localStorage.setItem("om_chanukya_products", JSON.stringify(products));
-    }
-    
-    // Hide spinner and render
-    hideLoadingSpinner();
-    renderCatalog();
-}
-
-function saveMockProductsToStorage() {
-    localStorage.setItem("om_chanukya_products", JSON.stringify(products));
-    renderCatalog();
-}
-
-// --- Real Firebase Firestore Syncing ---
-function syncCloudCatalog() {
-    // Set up Firestore snapshot listener on products collection
-    db.collection("products").onSnapshot((snapshot) => {
-        products = [];
-        snapshot.forEach((doc) => {
-            products.push({ id: doc.id, ...doc.data() });
-        });
-        
-        if (products.length === 0 && isAdminMode) {
-            showToast("Database is empty. You can add items using the '+' button.", "info");
-        }
-        
-        hideLoadingSpinner();
-        renderCatalog();
-    }, (error) => {
-        console.error("Firestore database sync error:", error);
-        showToast("Database sync failed: " + error.message, "error");
-        hideLoadingSpinner();
-    });
-}
-
-function hideLoadingSpinner() {
-    const spinner = document.getElementById("spinnerContainer");
-    if (spinner) spinner.style.display = "none";
-}
-
-// --- Auth Operations ---
-function openAdminPanel() {
-    if (isAdminMode) {
-        exitAdminMode();
-    } else {
-        openModal("adminAuthModal");
-    }
-}
-
-window.exitAdminMode = function() {
-    if (isDemoMode) {
-        localStorage.setItem("om_chanukya_demo_auth", "false");
-        updateAdminStateUI(false);
-        showToast("Logged out of Demo admin session", "info");
-    } else {
-        auth.signOut().then(() => {
-            showToast("Logged out of Admin Portal", "info");
-        }).catch((err) => {
-            showToast("Logout failed: " + err.message, "error");
-        });
-    }
-};
-
-window.handleAdminLogin = function(event) {
-    event.preventDefault();
-    const email = document.getElementById("adminEmail").value.trim();
-    const password = document.getElementById("adminPassword").value;
-    
-    if (isDemoMode) {
-        // Simple mock authentication check
-        if (email === "admin@omchanukya.com" && password === "admin123") {
-            localStorage.setItem("om_chanukya_demo_auth", "true");
-            updateAdminStateUI(true);
-            closeModal("adminAuthModal");
-            document.getElementById("adminAuthForm").reset();
-            showToast("Welcome Admin! Demo mode session opened.", "success");
-        } else {
-            showToast("Invalid credentials! Try admin@omchanukya.com & admin123", "error");
-        }
-    } else {
-        auth.signInWithEmailAndPassword(email, password)
-            .then(() => {
-                showToast("Admin authenticated successfully!", "success");
-                closeModal("adminAuthModal");
-                document.getElementById("adminAuthForm").reset();
-            })
-            .catch((err) => {
-                showToast("Authentication failed: " + err.message, "error");
-            });
-    }
-};
-
-// --- Product Catalog Rendering ---
-function renderCatalog(filterQuery = "") {
-    const grid = document.getElementById("productGrid");
-    const infoText = document.getElementById("catalogInfo");
-    
-    // Clear out but preserve loading spinner if still visible
-    const spinner = document.getElementById("spinnerContainer");
-    const spinnerDisplay = spinner ? spinner.style.display : "none";
-    grid.innerHTML = "";
-    if (spinner && spinnerDisplay !== "none") {
-        grid.appendChild(spinner);
-        return;
-    }
-    
-    let filtered = products;
-    
-    // 1. Category Filter
-    if (activeCategory !== 'all') {
-        filtered = filtered.filter(p => p.category.toLowerCase() === activeCategory.toLowerCase());
-    }
-    
-    // 2. Search Query Filter
-    if (filterQuery) {
-        const query = filterQuery.toLowerCase();
-        filtered = filtered.filter(p => 
-            p.name.toLowerCase().includes(query) ||
-            p.brand.toLowerCase().includes(query) ||
-            p.category.toLowerCase().includes(query) ||
-            p.description.toLowerCase().includes(query)
-        );
-    }
-    
-    infoText.textContent = `Showing ${filtered.length} product(s)`;
-    
-    if (filtered.length === 0) {
-        grid.innerHTML = `
-            <div class="empty-catalog">
-                <i class="fa-solid fa-box-open empty-icon"></i>
-                <h3 class="empty-title">Catalog is Empty</h3>
-                <p class="empty-desc">No clothing items match your filters. Please check back later or reset searching.</p>
-                <button class="hero-btn" onclick="resetFilters()" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">Reset Filters</button>
-            </div>
-        `;
-        return;
-    }
-    
-    filtered.forEach(prod => {
-        const cardHtml = `
-            <article class="product-card" onclick="openProductDetail('${prod.id}')" data-id="${prod.id}">
-                <div class="product-img-wrapper">
-                    ${prod.badge ? `<span class="product-badge">${prod.badge}</span>` : ''}
-                    <span class="availability-badge ${prod.inStock ? 'in-stock' : 'out-of-stock'}">
-                        ${prod.inStock ? 'In Stock' : 'Out of Stock'}
-                    </span>
-                    <div class="product-admin-actions">
-                        <button class="admin-action-btn edit" onclick="event.stopPropagation(); openEditProductModal('${prod.id}')" title="Edit Details">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button class="admin-action-btn delete" onclick="event.stopPropagation(); deleteProduct('${prod.id}')" title="Delete Product">
-                            <i class="fa-regular fa-trash-can"></i>
-                        </button>
-                    </div>
-                    <img src="${prod.image}" alt="${prod.name}" class="product-card-img" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400'">
-                </div>
-                <div class="product-info">
-                    <div>
-                        <div class="product-category-row">
-                            <span class="product-category">${prod.category}</span>
-                            <span class="product-brand">${prod.brand}</span>
-                        </div>
-                        <h3 class="product-name">${prod.name}</h3>
-                    </div>
-                    <div>
-                        <div class="product-price">Rs. ${prod.price}</div>
-                    </div>
-                </div>
-            </article>
-        `;
-        grid.insertAdjacentHTML("beforeend", cardHtml);
-    });
-}
-
-// --- Detail Modal Viewer ---
-function openProductDetail(productId) {
-    const prod = products.find(p => p.id === productId);
-    if (!prod) return;
-    
-    document.getElementById("detailCategory").textContent = prod.category;
-    document.getElementById("detailBrand").textContent = prod.brand;
-    document.getElementById("detailName").textContent = prod.name;
-    document.getElementById("detailPrice").textContent = `Rs. ${prod.price}`;
-    document.getElementById("detailDesc").textContent = prod.description;
-    
-    // Check if color selection was saved on catalog card
-    const card = document.querySelector(`.product-card[data-id="${productId}"]`);
-    const preselectedColor = card ? card.getAttribute("data-selected-color") : null;
-    
-    // Image selection based on selected color
-    const activeColorObj = preselectedColor 
-        ? prod.colors.find(c => c.name === preselectedColor) 
-        : (prod.colors && prod.colors.length > 0 ? prod.colors[0] : null);
-        
-    const img = document.getElementById("detailImage");
-    img.src = (activeColorObj && activeColorObj.image) ? activeColorObj.image : prod.image;
-    img.onerror = () => { img.src = "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500"; };
-    
-    // Stock badge
-    const badge = document.getElementById("detailStatusBadge");
-    if (prod.inStock) {
-        badge.textContent = "In Stock";
-        badge.className = "detail-status-badge in-stock";
-    } else {
-        badge.textContent = "Out of Stock";
-        badge.className = "detail-status-badge out-of-stock";
-    }
-    
-    // Colors chip builder (Interactive)
-    const colorsContainer = document.getElementById("detailColorsContainer");
-    colorsContainer.innerHTML = "";
-    if (prod.colors && prod.colors.length > 0) {
-        prod.colors.forEach(col => {
-            const isSelected = activeColorObj && col.name === activeColorObj.name;
-            const activeClass = isSelected ? "active" : "";
-            colorsContainer.insertAdjacentHTML("beforeend", `
-                <div class="detail-color-chip ${activeClass}" onclick="selectDetailColor('${prod.id}', '${col.name}', this)">
-                    <span class="color-dot-small" style="background: ${col.hex}"></span>
-                    ${col.name}
-                </div>
-            `);
-        });
-    } else {
-        colorsContainer.innerHTML = `<span style="font-size:0.85rem; color:var(--text-muted);">No color details specified.</span>`;
-    }
-    
-    // Sizes chip builder (Read Only)
-    const sizesContainer = document.getElementById("detailSizesContainer");
-    sizesContainer.innerHTML = "";
-    if (prod.sizes && prod.sizes.length > 0) {
-        prod.sizes.forEach(sz => {
-            sizesContainer.insertAdjacentHTML("beforeend", `
-                <span class="detail-size-chip">${sz}</span>
-            `);
-        });
-    } else {
-        sizesContainer.innerHTML = `<span style="font-size:0.85rem; color:var(--text-muted);">Free Size / Standard</span>`;
-    }
-    
-    openModal("detailModal");
-}
-
-window.selectDetailColor = function(productId, colorName, chipEl) {
-    const prod = products.find(p => p.id === productId);
-    if (!prod) return;
-
-    // Remove active class from sibling chips
-    const chips = chipEl.parentElement.querySelectorAll(".detail-color-chip");
-    chips.forEach(c => c.classList.remove("active"));
-    
-    // Add active class to clicked chip
-    chipEl.classList.add("active");
-
-    // Change detail image
-    const colorObj = prod.colors.find(c => c.name === colorName);
-    const img = document.getElementById("detailImage");
-    
-    if (colorObj && colorObj.image) {
-        img.src = colorObj.image;
-    } else {
-        img.src = prod.image; // Fallback to base image
-    }
-    
-    // Save selected color state in card data attribute so it retains on card view
-    const card = document.querySelector(`.product-card[data-id="${productId}"]`);
-    if (card) {
-        card.setAttribute("data-selected-color", colorName);
-    }
-};
-
-// --- Admin CRUD Panel Actions ---
-window.addAdminColorTag = function() {
-    const nameInput = document.getElementById("colorNameInput");
-    const hexInput = document.getElementById("colorHexInput");
-    const name = nameInput.value.trim();
-    const hex = hexInput.value;
-    
-    if (!name) {
-        showToast("Please enter a color name", "error");
-        return;
-    }
-    
-    if (selectedAdminColors.some(c => c.name.toLowerCase() === name.toLowerCase())) {
-        showToast("Color variant already added", "error");
-        return;
-    }
-    
-    selectedAdminColors.push({ name, hex });
-    renderAdminColorTags();
-    nameInput.value = "";
-};
-
-window.removeAdminColorTag = function(name) {
-    selectedAdminColors = selectedAdminColors.filter(c => c.name !== name);
-    renderAdminColorTags();
-};
-
-function renderAdminColorTags() {
-    const container = document.getElementById("adminColorsContainer");
-    container.innerHTML = "";
-    selectedAdminColors.forEach(col => {
-        // Escape single quotes to prevent template attribute crashes
-        const escapedName = col.name.replace(/'/g, "\\'");
-        container.insertAdjacentHTML("beforeend", `
-            <span class="admin-color-tag">
-                <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${col.hex}; border:1px solid #ccc;"></span>
-                ${col.name}
-                <i class="fa-solid fa-xmark" onclick="removeAdminColorTag('${escapedName}')" aria-label="Remove color ${col.name}"></i>
-            </span>
-        `);
-    });
-}
-
-window.previewUploadedImage = function(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const preview = document.getElementById("imagePreview");
-        preview.src = e.target.result;
-        preview.style.display = "block";
-    };
-    reader.readAsDataURL(file);
-};
-
-function openAddProductModal() {
-    if (!isDemoMode && !auth.currentUser) {
-        showToast("Unauthorized write attempt blocked!", "error");
-        updateAdminStateUI(false);
-        return;
-    }
-    currentEditProductId = null;
-    document.getElementById("adminModalTitle").textContent = "Add New Catalog Product";
-    document.getElementById("adminProductForm").reset();
-    document.getElementById("imagePreview").style.display = "none";
-    selectedAdminColors = [];
-    renderAdminColorTags();
-    openModal("adminProductModal");
-}
-
-function openEditProductModal(productId) {
-    if (!isDemoMode && !auth.currentUser) {
-        showToast("Unauthorized write attempt blocked!", "error");
-        updateAdminStateUI(false);
-        return;
-    }
-    const prod = products.find(p => p.id === productId);
-    if (!prod) return;
-    
-    currentEditProductId = productId;
-    document.getElementById("adminModalTitle").textContent = "Edit Product Details";
-    document.getElementById("editProductId").value = prod.id;
-    document.getElementById("prodName").value = prod.name;
-    document.getElementById("prodBrand").value = prod.brand || "Chanukya Premium";
-    document.getElementById("prodCategory").value = prod.category;
-    document.getElementById("prodPrice").value = prod.price;
-    document.getElementById("prodStock").value = prod.inStock ? "true" : "false";
-    document.getElementById("prodBadge").value = prod.badge || "";
-    document.getElementById("prodDesc").value = prod.description;
-    
-    // Handle URL preview
-    document.getElementById("prodImageUrl").value = prod.image.startsWith("data:") ? "" : prod.image;
-    const preview = document.getElementById("imagePreview");
-    preview.src = prod.image;
-    preview.style.display = "block";
-    
-    // Select sizes checkboxes
-    const checkboxes = document.querySelectorAll('input[name="sizes"]');
-    checkboxes.forEach(box => {
-        box.checked = prod.sizes.includes(box.value);
-    });
-    
-    selectedAdminColors = [...(prod.colors || [])];
-    renderAdminColorTags();
-    
-    openModal("adminProductModal");
-}
-
-// Save or Update Product
-window.handleProductSubmit = async function(event) {
-    event.preventDefault();
-    
-    if (!isDemoMode && !auth.currentUser) {
-        showToast("Unauthorized write attempt blocked!", "error");
-        updateAdminStateUI(false);
-        return;
-    }
-    
-    const name = document.getElementById("prodName").value.trim();
-    const brand = document.getElementById("prodBrand").value.trim();
-    const category = document.getElementById("prodCategory").value;
-    const price = parseInt(document.getElementById("prodPrice").value);
-    const inStock = document.getElementById("prodStock").value === "true";
-    const badge = document.getElementById("prodBadge").value.trim();
-    const description = document.getElementById("prodDesc").value.trim();
-    const urlVal = document.getElementById("prodImageUrl").value.trim();
-    const fileInput = document.getElementById("prodImageFile");
-    const preview = document.getElementById("imagePreview");
-    
-    // Grab checked sizes
-    const sizes = Array.from(document.querySelectorAll('input[name="sizes"]:checked')).map(cb => cb.value);
-    
-    if (sizes.length === 0) {
-        showToast("Please check at least one available size tag", "error");
-        return;
-    }
-    
-    if (selectedAdminColors.length === 0) {
-        showToast("Please add at least one color variant", "error");
-        return;
-    }
-    
-    // Set loader text
-    const submitBtn = document.getElementById("submitProductBtn");
-    const originalText = submitBtn.textContent;
-    submitBtn.textContent = "Saving changes to Cloud...";
-    submitBtn.disabled = true;
-    
-    try {
-        let finalImage = "";
-        
-        // 1. Upload to Storage if real Firebase is loaded
-        if (!isDemoMode && fileInput.files.length > 0) {
-            const file = fileInput.files[0];
-            const storageRef = storage.ref().child(`products/${Date.now()}-${file.name}`);
-            const snapshot = await storageRef.put(file);
-            finalImage = await snapshot.ref.getDownloadURL();
-        } else {
-            // Demo mode base64 or pasted URL fallback
-            finalImage = fileInput.files.length > 0 ? preview.src : urlVal;
-        }
-        
-        // Fallback placeholder
-        if (!finalImage) {
-            finalImage = "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600";
-        }
-        
-        const payload = {
-            name,
-            brand,
-            category,
-            price,
-            inStock,
-            badge,
-            description,
-            image: finalImage,
-            colors: selectedAdminColors.map(c => ({
-                name: c.name,
-                hex: c.hex,
-                image: c.image || finalImage
-            })),
-            sizes
-        };
-        
-        if (isDemoMode) {
-            // Local fallback logic
-            if (currentEditProductId) {
-                const idx = products.findIndex(p => p.id === currentEditProductId);
-                if (idx > -1) {
-                    products[idx] = { id: currentEditProductId, ...payload };
-                    showToast("Product updated in Demo Mode", "success");
-                }
-            } else {
-                const newProduct = { id: `mock-prod-${Date.now()}`, ...payload };
-                products.push(newProduct);
-                showToast("New product added in Demo Mode", "success");
-            }
-            saveMockProductsToStorage();
-        } else {
-            // Live Firestore Writes
-            if (currentEditProductId) {
-                await db.collection("products").doc(currentEditProductId).update(payload);
-                showToast("Product details updated in Firestore", "success");
-            } else {
-                await db.collection("products").add(payload);
-                showToast("Product created successfully in Firestore", "success");
-            }
-        }
-        
-        closeModal("adminProductModal");
-    } catch (err) {
-        console.error("Database save failed:", err);
-        showToast("Failed to save changes: " + err.message, "error");
-    } finally {
-        submitBtn.textContent = originalText;
-        submitBtn.disabled = false;
-    }
-};
-
-window.deleteProduct = async function(productId) {
-    if (!isDemoMode && !auth.currentUser) {
-        showToast("Unauthorized deletion attempt blocked!", "error");
-        updateAdminStateUI(false);
-        return;
-    }
-    if (!confirm("Are you sure you want to permanently delete this product from the database catalog?")) return;
-    
-    try {
-        if (isDemoMode) {
-            products = products.filter(p => p.id !== productId);
-            
-            // Mark as deleted in storage
-            let deletedIds = JSON.parse(localStorage.getItem("om_chanukya_deleted_ids") || "[]");
-            if (!deletedIds.includes(productId)) {
-                deletedIds.push(productId);
-                localStorage.setItem("om_chanukya_deleted_ids", JSON.stringify(deletedIds));
-            }
-            
-            saveMockProductsToStorage();
-            showToast("Product deleted locally", "error");
-        } else {
-            await db.collection("products").doc(productId).delete();
-            showToast("Product deleted from Firestore database", "error");
-        }
-    } catch (err) {
-        showToast("Deletion failed: " + err.message, "error");
-    }
-};
-
-// --- QR Code Generator Tool ---
-function setupQrCode() {
-    const openBtn = document.getElementById("qrOpenBtn");
-    const modal = document.getElementById("qrModal");
-    const closeBtn = document.getElementById("qrModalClose");
-    
-    openBtn.addEventListener("click", () => {
-        const deployedUrl = window.location.href; // Grabs current page URL
-        const qrImg = document.getElementById("qrImage");
-        const downloadLink = document.getElementById("qrDownloadLink");
-        
-        // Generate QR code using public api
-        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(deployedUrl)}`;
-        qrImg.src = qrUrl;
-        
-        // Set up cross-origin anchor download helper
-        downloadLink.href = qrUrl;
-        
-        openModal("qrModal");
-    });
-    
-    closeBtn.addEventListener("click", () => closeModal("qrModal"));
-}
-
-// --- Layout Helpers ---
-function openModal(modalId) {
-    document.getElementById(modalId).classList.add("active");
-}
-
-function closeModal(modalId) {
-    document.getElementById(modalId).classList.remove("active");
-}
-
-function resetFilters() {
-    activeCategory = 'all';
-    document.querySelectorAll(".category-tab").forEach(tab => {
-        tab.classList.remove("active");
-        if (tab.getAttribute("data-category") === "all") {
-            tab.classList.add("active");
-        }
-    });
-    document.getElementById("searchBar").value = "";
-    renderCatalog();
-}
-
-function scrollToCatalog() {
-    document.getElementById("catalog-section").scrollIntoView({ behavior: "smooth" });
-}
-
-// --- Search Auto-Suggestions ---
-function populateSuggestions(query) {
-    const dropdown = document.getElementById("suggestionsDropdown");
-    dropdown.innerHTML = "";
-    
-    let filtered = [];
-    if (!query) {
-        filtered = SEARCH_SUGGESTIONS.slice(0, 4);
-    } else {
-        const lowerQ = query.toLowerCase();
-        filtered = SEARCH_SUGGESTIONS.filter(item => item.toLowerCase().includes(lowerQ));
-        const cats = ["Shirts", "Pants", "Shorts", "Pyjamas", "Inners", "Towels"];
-        cats.forEach(c => {
-            if (c.toLowerCase().includes(lowerQ) && !filtered.includes(c)) {
-                filtered.push(c);
-            }
-        });
-    }
-    
-    if (filtered.length === 0) {
-        dropdown.classList.remove("active");
-        return;
-    }
-    
-    dropdown.insertAdjacentHTML("beforeend", `<div class="suggestion-header">Popular Suggestions</div>`);
-    
-    filtered.forEach(term => {
-        const itemHtml = `
-            <div class="suggestion-item" onclick="selectSuggestion('${term}')">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <span>${term}</span>
-            </div>
-        `;
-        dropdown.insertAdjacentHTML("beforeend", itemHtml);
-    });
-    
-    dropdown.classList.add("active");
-}
-
-window.selectSuggestion = function(term) {
-    const searchBar = document.getElementById("searchBar");
-    searchBar.value = term;
-    document.getElementById("suggestionsDropdown").classList.remove("active");
-    renderCatalog(term);
-};
-
-// --- Toast Notifications ---
-function showToast(message, type = "success") {
-    const container = document.getElementById("toastContainer");
-    const toast = document.createElement("div");
-    
-    toast.className = `toast ${type}`;
-    let iconClass = "fa-circle-check";
-    if (type === "error") iconClass = "fa-circle-exclamation";
-    if (type === "info") iconClass = "fa-circle-info";
-    
-    toast.innerHTML = `
-        <i class="fa-solid ${iconClass}"></i>
-        <span>${message}</span>
+  const detail = timelineDetails[stepIndex];
+  if (detail) {
+    document.getElementById('timelineText').innerHTML = `
+      <div class="card-title"><i class="fa-solid fa-clock"></i> ${detail.title}</div>
+      <p class="card-desc" style="font-size: 1.05rem;">${detail.desc}</p>
     `;
-    
-    container.appendChild(toast);
-    
-    setTimeout(() => {
-        toast.classList.add("show");
-    }, 50);
-    
-    setTimeout(() => {
-        toast.classList.remove("show");
-        setTimeout(() => {
-            toast.remove();
-        }, 300);
-    }, 3500);
+  }
 }
 
-// --- Event Listeners ---
-function initEventListeners() {
-    document.getElementById("themeToggle").addEventListener("click", toggleTheme);
-    document.getElementById("adminAuthBtn").addEventListener("click", openAdminPanel);
-    document.getElementById("adminAuthClose").addEventListener("click", () => closeModal("adminAuthModal"));
-    document.getElementById("detailModalClose").addEventListener("click", () => closeModal("detailModal"));
-    document.getElementById("adminAddFab").addEventListener("click", openAddProductModal);
-    document.getElementById("adminProductClose").addEventListener("click", () => closeModal("adminProductModal"));
+// Click timeline cards to update slider
+document.querySelectorAll('.timeline-card').forEach((card) => {
+  card.addEventListener('click', () => {
+    const step = parseInt(card.getAttribute('data-step'));
+    timelineSlider.value = step;
+    syncTimelineCard(step);
+  });
+});
+
+/* --- Slide 8: ERD Click Handlers --- */
+document.querySelectorAll('.erd-entity').forEach((entity) => {
+  entity.addEventListener('click', () => {
+    document.querySelectorAll('.erd-entity').forEach(el => el.classList.remove('active'));
+    entity.classList.add('active');
     
-    document.getElementById("categoryTabs").addEventListener("click", (e) => {
-        const tab = e.target.closest(".category-tab");
-        if (!tab) return;
-        
-        document.querySelectorAll(".category-tab").forEach(t => t.classList.remove("active"));
-        tab.classList.add("active");
-        
-        activeCategory = tab.getAttribute("data-category");
-        renderCatalog(document.getElementById("searchBar").value);
-    });
-    
-    const searchBar = document.getElementById("searchBar");
-    searchBar.addEventListener("input", (e) => {
-        const val = e.target.value;
-        populateSuggestions(val);
-        renderCatalog(val);
-    });
-    
-    searchBar.addEventListener("focus", () => {
-        populateSuggestions(searchBar.value);
-    });
-    
-    document.addEventListener("click", (e) => {
-        if (!e.target.closest(".search-wrapper")) {
-            document.getElementById("suggestionsDropdown").classList.remove("active");
-        }
-    });
-    
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-            closeModal("detailModal");
-            closeModal("adminAuthModal");
-            closeModal("adminProductModal");
-            closeModal("qrModal");
-            document.getElementById("suggestionsDropdown").classList.remove("active");
-        }
-    });
+    const explanation = erdExplanations[entity.id] || "Select an entity table.";
+    document.getElementById('erdExplanation').innerHTML = explanation;
+  });
+});
+
+/* --- Slide 15: Deliverables Checklist Toggle --- */
+document.querySelectorAll('.checklist-item').forEach((item) => {
+  item.addEventListener('click', () => {
+    item.classList.toggle('checked');
+    updateChecklistGauge();
+  });
+});
+
+function updateChecklistGauge() {
+  const items = document.querySelectorAll('.checklist-item');
+  const total = items.length;
+  const checked = document.querySelectorAll('.checklist-item.checked').length;
+  
+  const percentage = Math.round((checked / total) * 100);
+  
+  // Update UI Elements
+  const percentText = document.getElementById('gaugePercent');
+  const gaugeRing = document.getElementById('gaugeRing');
+  const gaugeStatus = document.getElementById('gaugeStatus');
+  
+  percentText.textContent = `${percentage}%`;
+  
+  // Radial color math
+  gaugeRing.style.background = `conic-gradient(var(--success) ${percentage}%, rgba(255,255,255,0.05) ${percentage}%)`;
+  
+  // Progress status message
+  if (percentage === 100) {
+    gaugeStatus.textContent = "READY FOR FINAL REVIEW";
+    gaugeStatus.style.color = "var(--success)";
+  } else if (percentage >= 50) {
+    gaugeStatus.textContent = "ALMOST COMPLETE";
+    gaugeStatus.style.color = "var(--warning)";
+  } else {
+    gaugeStatus.textContent = "PREPARATION INCOMPLETE";
+    gaugeStatus.style.color = "var(--error)";
+  }
 }
+
+/* --- Slide 16: Live Demo Script Simulator --- */
+const scriptInputs = [
+  document.getElementById('sysName'),
+  document.getElementById('startScreen'),
+  document.getElementById('firstAction'),
+  document.getElementById('secondAction'),
+  document.getElementById('techDecision')
+];
+
+scriptInputs.forEach((input) => {
+  input.addEventListener('input', renderScriptText);
+});
+
+function renderScriptText() {
+  const sysNameVal = document.getElementById('sysName').value || "[System Name]";
+  const startScreenVal = document.getElementById('startScreen').value || "[Starting Screen]";
+  const firstActionVal = document.getElementById('firstAction').value || "[First Action]";
+  const secondActionVal = document.getElementById('secondAction').value || "[Second Action]";
+  const techDecisionVal = document.getElementById('techDecision').value || "[Technical Decision]";
+
+  const scriptTextDiv = document.getElementById('scriptText');
+  scriptTextDiv.innerHTML = `
+"I'll now walk you through the complete <span class="filled">${sysNameVal}</span> application.
+
+Starting at the <span class="filled">${startScreenVal}</span>, a user would first <span class="filled">${firstActionVal}</span>. Notice that search results populate instantly without a page reload.
+
+Moving to the admin stock management console, the system allows the shop manager to <span class="filled">${secondActionVal}</span>. This secure updates feature required <span class="filled">${techDecisionVal}</span>, which optimizes page loading rates on spotty network layouts.
+
+Finally, logging out and exiting the admin dashboard completes the full retail user workflow, resetting our counters for client queries."
+  `;
+}
+
+/* --- Slide 17: Reviewer Scorecard Simulator --- */
+function renderScorecardList() {
+  const criteriaListDiv = document.getElementById('criteriaList');
+  // Avoid duplicating list elements if already rendered
+  if (criteriaListDiv.children.length > 0) return;
+
+  criteriaListDiv.innerHTML = '';
+  evaluationCriteria.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'criteria-item';
+    
+    const info = document.createElement('div');
+    info.className = 'criteria-info';
+    
+    const name = document.createElement('span');
+    name.className = 'criteria-name';
+    name.textContent = `${idx + 1}. ${item.name}`;
+    
+    const desc = document.createElement('span');
+    desc.className = 'criteria-desc';
+    desc.textContent = item.desc;
+    
+    info.appendChild(name);
+    info.appendChild(desc);
+    
+    const scoreButtons = document.createElement('div');
+    scoreButtons.className = 'score-buttons';
+    
+    // Create 1-5 score pickers
+    for(let val = 1; val <= 5; val++) {
+      const btn = document.createElement('button');
+      btn.className = 'score-btn';
+      if (val === 5) btn.classList.add('selected'); // default to 5/5
+      btn.textContent = val;
+      
+      btn.addEventListener('click', () => {
+        // Toggle selected classes
+        scoreButtons.querySelectorAll('.score-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        
+        // Update score data
+        criteriaScores[idx] = val;
+        updateScorecardMeter();
+      });
+      
+      scoreButtons.appendChild(btn);
+    }
+    
+    row.appendChild(info);
+    row.appendChild(scoreButtons);
+    criteriaListDiv.appendChild(row);
+  });
+}
+
+function updateScorecardMeter() {
+  const sum = criteriaScores.reduce((acc, val) => acc + val, 0);
+  const average = (sum / evaluationCriteria.length).toFixed(1);
+  
+  const scoreNum = document.getElementById('scoreNumber');
+  const scoreCircle = document.getElementById('scoreCircle');
+  const scoreMessage = document.getElementById('scoreMessage');
+  const scoreTip = document.getElementById('scoreTip');
+  
+  scoreNum.textContent = average;
+  
+  const percentOf5 = (average / 5) * 100;
+  scoreCircle.style.background = `conic-gradient(var(--accent-primary) ${percentOf5}%, rgba(255,255,255,0.05) ${percentOf5}%)`;
+  
+  // Custom reviewer feedback messages
+  if (average >= 4.5) {
+    scoreMessage.textContent = "EXCELLENT PREPARATION";
+    scoreMessage.style.color = "var(--success)";
+    scoreTip.textContent = "You are fully ready to present. You can defend architecture decisions and explain testing coverage clearly.";
+  } else if (average >= 3.5) {
+    scoreMessage.textContent = "SOLID READINESS";
+    scoreMessage.style.color = "var(--warning)";
+    scoreTip.textContent = "Almost there. Focus on practicing the live demo script to ensure timing fits the 6-minute window.";
+  } else {
+    scoreMessage.textContent = "REVIEWS WARNING";
+    scoreMessage.style.color = "var(--error)";
+    scoreTip.textContent = "DANGER: Revisit database design justifications and clean up code comments to avoid failing review marks.";
+  }
+}
+
+/* --- Slide index validation checking for Iframe instances --- */
+function checkUrlHash() {
+  const hash = window.location.hash;
+  if (hash.startsWith('#slide=')) {
+    const slideId = parseInt(hash.replace('#slide=', ''));
+    if (!isNaN(slideId) && slideId !== currentSlideIndex) {
+      showSlide(slideId);
+    }
+  }
+}
+
+/* --- Initialize Application --- */
+window.addEventListener('load', () => {
+  loadSavedTheme();
+  initSlides();
+  checkUrlHash();
+  
+  // Listen for hash changes (used for syncing Iframe slide movements)
+  window.addEventListener('hashchange', checkUrlHash);
+});
